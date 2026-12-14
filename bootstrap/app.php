@@ -15,6 +15,9 @@ $app = new Illuminate\Foundation\Application(
     $_ENV['APP_BASE_PATH'] ?? dirname(__DIR__)
 );
 
+// Di hosting folder publik = public_html (bukan public): public_path() untuk asset, dompdf, logo PDF
+$app->usePublicPath($app->basePath('public_html'));
+
 /*
 |--------------------------------------------------------------------------
 | Bind Important Interfaces
