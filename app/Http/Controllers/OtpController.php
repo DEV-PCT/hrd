@@ -26,7 +26,30 @@ class OtpController extends Controller
     public function kirim(Request $r, PctApi $api)
     {
         $id = trim($r->validate(['identitas' => 'required|string|max:50'], [], ['identitas' => 'NIP / NIDN'])['identitas']);
+        return $this->kirimKe($id, $api);
+    }
 
+    // Link dari aplikasi keuangan (?nip=&exp=&sig=, sig = HMAC-SHA256 "nip|exp"). Hanya melewati
+    // langkah isi NIP; pegawai tetap memasukkan kode OTP sehingga token eUniversity tetap miliknya.
+    public function shortcut(Request $r, PctApi $api)
+    {
+        $nip = (string) $r->query('nip');
+        $exp = (int) $r->query('exp');
+        $sig = (string) $r->query('sig');
+        $secret = config('services.shortcut.secret');
+
+        if (!$secret || $nip === '' || $exp === 0 || $sig === ''
+            || !hash_equals(hash_hmac('sha256', $nip . '|' . $exp, $secret), $sig)) {
+            return $this->gagal('Link dari aplikasi keuangan tidak valid. Silakan login biasa.');
+        }
+        if ($exp < time()) {
+            return $this->gagal('Link sudah kedaluwarsa. Buka ulang dari aplikasi keuangan.');
+        }
+        return $this->kirimKe($nip, $api);
+    }
+
+    private function kirimKe(string $id, PctApi $api)
+    {
         try {
             $galat = $api->otpKirim($id);
         } catch (ConnectionException|RequestException $e) {

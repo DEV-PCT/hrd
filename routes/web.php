@@ -28,6 +28,8 @@ Route::middleware('guest')->group(function () {
     Route::post('login/otp', [OtpController::class, 'kirim'])->middleware('throttle:5,1')->name('login.otp.kirim');
     Route::get('login/otp', [OtpController::class, 'formKode'])->name('login.otp');
     Route::post('login/otp/verifikasi', [OtpController::class, 'verifikasi'])->middleware('throttle:10,1')->name('login.otp.verifikasi');
+    // Shortcut dari aplikasi keuangan: link HMAC berisi NIP → langsung kirim OTP ke Telegram NIP itu
+    Route::get('login/shortcut', [OtpController::class, 'shortcut'])->middleware('throttle:5,1')->name('login.shortcut');
 });
 
 Route::middleware('auth')->group(function () {

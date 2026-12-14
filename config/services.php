@@ -22,6 +22,11 @@ return [
     ],
 
     // API Akademik PalComTech (eUniversity) untuk login pegawai/dosen/staf
+    // Secret HMAC untuk link shortcut login dari aplikasi keuangan (sama dengan HRD_SHORTCUT_SECRET di keu)
+    'shortcut' => [
+        'secret' => env('HRD_SHORTCUT_SECRET'),
+    ],
+
     'pct' => [
         'url' => env('PCT_API_URL', 'https://beta1.palcomtech.org/api/v1'),
         'key' => env('PCT_API_KEY'),
