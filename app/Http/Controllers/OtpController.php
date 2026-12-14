@@ -48,7 +48,7 @@ class OtpController extends Controller
         return $this->kirimKe($nip, $api);
     }
 
-    private function kirimKe(string $id, PctApi $api)
+    public function kirimKe(string $id, PctApi $api)
     {
         try {
             $galat = $api->otpKirim($id);

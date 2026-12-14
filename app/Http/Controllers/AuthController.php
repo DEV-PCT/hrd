@@ -101,6 +101,17 @@ class AuthController extends Controller
         return [$peran, null];
     }
 
+    // Pindah ke akun lain ber-NIP sama (mis. akun staf ↔ akun admin). Akun lama dikeluarkan, lalu OTP
+    // dikirim untuk akun tujuan: token eUniversity tiap akun tetap hanya didapat lewat OTP pemiliknya.
+    public function gantiAkun(Request $request, PctApi $api, string $username)
+    {
+        $nip = auth('pegawai')->user()->nip;
+        abort_unless($nip && Akun::where('nip', $nip)->where('username', $username)->exists(), 403);
+
+        $this->logout($request, $api);
+        return app(OtpController::class)->kirimKe($username, $api);
+    }
+
     public function logout(Request $request, PctApi $api)
     {
         $api->logout(session('pct_token')); // cabut token di eUniversity

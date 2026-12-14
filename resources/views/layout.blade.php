@@ -206,6 +206,10 @@
         <div class="fw-semibold">{{ auth()->user()->name }}</div>
         @if (auth()->user()->staff_id)<a href="{{ route('staff.show', auth()->user()->staff_id) }}" class="small text-white-50 text-decoration-none"><i class="bi bi-person-vcard me-1"></i>Profil Saya</a>@endif
         <div class="text-white-50 mb-2">{{ ['admin' => 'Admin HRD', 'dosen' => 'Dosen', 'staff' => 'Staf'][auth()->user()->peran] }}</div>
+        @php $akunLain = auth()->user()->nip ? \App\Models\Akun::where('nip', auth()->user()->nip)->whereKeyNot(auth()->id())->get(['username', 'peran']) : collect(); @endphp
+        @foreach ($akunLain as $a)
+            <form method="post" action="{{ route('ganti-akun', $a->username) }}" data-no-ajax class="mb-1">@csrf<button class="btn btn-sm btn-outline-light w-100" title="Kode OTP akan dikirim ke Telegram"><i class="bi bi-arrow-left-right me-1"></i>Ganti ke {{ $a->username }} ({{ ['admin' => 'Admin', 'dosen' => 'Dosen', 'staff' => 'Staf'][$a->peran] ?? $a->peran }})</button></form>
+        @endforeach
         <form method="post" action="{{ route('logout') }}" data-no-ajax>@csrf<button class="btn btn-sm btn-outline-light w-100"><i class="bi bi-box-arrow-right me-1"></i>Keluar</button></form>
     </div>
 </aside>
