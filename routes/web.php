@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman publik tujuan QR tanda tangan (tanpa login). Dibatasi 30 permintaan/menit supaya kode tidak bisa ditebak beruntun.
 Route::get('validasi/{kode}', [PengajuanController::class, 'validasi'])->middleware('throttle:30,1')->name('validasi');
+Route::get('validasi-sp/{kode}', [\App\Http\Controllers\SuratPeringatanController::class, 'validasi'])->middleware('throttle:30,1')->name('peringatan.validasi');
 
 // Karier publik: lowongan, lamaran online, cek status (tanpa login)
 Route::prefix('karier')->name('karier.')->controller(\App\Http\Controllers\KarierController::class)->group(function () {
@@ -103,6 +104,18 @@ Route::middleware('auth')->group(function () {
         Route::put('{permintaan}', 'update')->name('update');
         Route::post('{permintaan}/batal', 'batal')->name('batal');
         Route::post('{permintaan}/putuskan', 'putuskan')->name('putuskan');
+    });
+    // Surat teguran & peringatan (SP1–SP3)
+    Route::prefix('surat-peringatan')->name('peringatan.')->controller(\App\Http\Controllers\SuratPeringatanController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('baru', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{peringatan}', 'show')->name('show');
+        Route::post('{peringatan}/periksa', 'periksa')->name('periksa');
+        Route::post('{peringatan}/putuskan', 'putuskan')->name('putuskan');
+        Route::post('{peringatan}/batal', 'batal')->name('batal');
+        Route::post('{peringatan}/baca', 'baca')->name('baca');
+        Route::get('{peringatan}/cetak', 'cetak')->name('cetak');
     });
     // Penggajian (HRD) & slip gaji pegawai
     Route::prefix('gaji')->name('gaji.')->controller(\App\Http\Controllers\GajiController::class)->group(function () {

@@ -160,6 +160,12 @@
     $menuPermintaan = $permintaan && ($admin || $sayaRektor || \App\Models\PermintaanPegawai::bolehAjukan($akunSaya, false))
         ? ['permintaan.index', 'file-earmark-person', 'Permintaan Pegawai', 'aktif' => 'permintaan.*', 'badge' => $permintaanBadge] : null;
     $pegawaiBaru = $admin && \App\Support\Fitur::penerimaan() ? \App\Models\Pelamar::where('status', 'Diterima')->whereDoesntHave('penerimaan')->count() : 0;
+    // Surat peringatan: HRD → usulan baru, Rektor → SP2/SP3 menunggu; atasan boleh mengusulkan untuk bawahannya
+    $spFitur = \App\Support\Fitur::peringatan();
+    $spRektor = $spFitur && \App\Models\Pejabat::peranDari($akunSaya)->contains('rektor');
+    $spBadge = !$spFitur ? 0 : ($admin ? \App\Models\SuratPeringatan::where('status', 'usulan')->count() : 0)
+        + ($spRektor ? \App\Models\SuratPeringatan::where('status', 'menunggu_rektor')->count() : 0);
+    $spMenu = $spFitur && !$admin && ($spRektor || \App\Models\Staff::whereIn('atasan_id', $akunSaya)->exists());
     $trainingMenunggu = $rekrutmen && $admin ? \App\Models\RiwayatTraining::where('status', 'Menunggu')->count() : 0;
     $menu = array_filter([
         $dasbor ? ['grup', 'grupDashboard', 'Dashboard', 'speedometer2', null, \App\Support\Akses::dashboardPegawai() ? [$saya, ...$dasbor] : [['dashboard', 'house', 'Ringkasan', 'aktif' => 'dashboard'], ...$dasbor]]
@@ -194,8 +200,12 @@
             ['gaji.saya', 'wallet2', 'Slip Gaji Saya', 'aktif' => 'gaji.saya'],
         ]] : null,
         !$admin && \App\Support\Fitur::gaji() ? ['gaji.saya', 'gaji.saya', 'wallet2', 'Slip Gaji'] : null,
-        $admin ? ['grup', 'grupKarier', 'Karier & Disiplin', 'signpost-2', null, collect(\App\Support\AlurSop::DATA)
-            ->map(fn ($a, $k) => ['alur.show', $a['ikon'], $a['judul'], 'aktif' => 'alur.show', 'param' => $k])->values()->all()] : null,
+        $admin ? ['grup', 'grupKarier', 'Karier & Disiplin', 'signpost-2', null, [
+            ...($spFitur ? [['peringatan.index', 'exclamation-octagon', 'Surat Peringatan', 'aktif' => 'peringatan.*', 'badge' => $spBadge]] : []),
+            ...collect(\App\Support\AlurSop::DATA)->except($spFitur ? ['peringatan'] : [])
+                ->map(fn ($a, $k) => ['alur.show', $a['ikon'], $a['judul'], 'aktif' => 'alur.show', 'param' => $k])->values()->all(),
+        ], 'badge' => $spBadge] : null,
+        $spMenu ? ['peringatan.index', 'peringatan.*', 'exclamation-octagon', 'Surat Peringatan', 'badge' => $spBadge] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,
         $admin ? ['grup', 'grupPengaturan', 'Pengaturan', 'gear', 'pengaturan.index', \App\Support\Menu::pengaturan()] : null,
     ]);

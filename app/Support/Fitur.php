@@ -40,4 +40,11 @@ class Fitur
         static $ada;
         return $ada ??= Schema::hasTable('gaji_slip');
     }
+
+    // Surat teguran & peringatan (migrasi 2026_12_15_000006)
+    public static function peringatan(): bool
+    {
+        static $ada;
+        return $ada ??= Schema::hasTable('surat_peringatan');
+    }
 }

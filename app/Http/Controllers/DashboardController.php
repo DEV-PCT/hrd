@@ -106,6 +106,9 @@ class DashboardController extends Controller
             'pengajuanBawahan' => Pengajuan::tugas($this->myStaffIds(), false)->count(),
             'jenisCuti' => JenisPengajuan::where('kode', 'cuti')->value('id'),
             'jumlahBawahan' => $bawahan->count(),
+            // Surat teguran/peringatan saya yang masih berlaku + yang belum dibaca
+            'spSaya' => \App\Support\Fitur::peringatan() ? \App\Models\SuratPeringatan::whereIn('staff_id', $this->myStaffIds())->where('status', 'terbit')
+                ->where(fn ($q) => $q->whereNull('berlaku_sampai')->orWhere('berlaku_sampai', '>=', today())->orWhereNull('dibaca_pada'))->orderByDesc('tanggal')->get() : collect(),
             // Rekap keterlambatan & tidak hadir pribadi tahun ini (data bulanan dari Input Kehadiran)
             'kehadiran' => \App\Models\Kehadiran::whereIn('staff_id', $this->myStaffIds())->where('tahun', now()->year)
                 ->orderBy('bulan')->get()->keyBy('bulan'),

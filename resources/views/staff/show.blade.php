@@ -77,6 +77,7 @@
         @endif
     @if ($profilDosen)
         @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => $staff->id == auth()->user()->staff_id])
+        @include('peringatan._profil')
     </div>
     {{-- Dosen: karier & capaian, kompetensi, dokumen di kolom lebar --}}
     <div class="col-xl-8 d-flex flex-column gap-3">
@@ -89,6 +90,7 @@
     <div class="col-md-6">
         @if (\App\Support\Fitur::dokumen())@include('dokumen._profil')@endif
         @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => $staff->id == auth()->user()->staff_id])
+        @include('peringatan._profil')
     </div>
     @endif
 </div>

@@ -24,11 +24,4 @@
         </div>
     </div>
 </div>
-<style>
-    .langkah-gaji .bulat { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; position: relative; z-index: 1;
-        background: var(--bs-body-bg); border: 2px solid var(--bs-border-color); color: var(--bs-secondary-color); }
-    .langkah-gaji .bulat.aktif { border-color: var(--bs-primary); background: var(--bs-primary); color: #fff; box-shadow: 0 0 0 4px rgba(var(--bs-primary-rgb), .15); }
-    .langkah-gaji .bulat.selesai { border-color: var(--bs-success); background: var(--bs-success); color: #fff; }
-    .langkah-gaji .garis { position: absolute; top: 20px; right: 50%; width: 100%; height: 2px; background: var(--bs-border-color); }
-    .langkah-gaji .garis.isi { background: var(--bs-success); }
-</style>
+@include('gaji._langkah-gaya')

@@ -35,6 +35,18 @@
     </div>
 @endif
 
+{{-- Surat teguran / peringatan saya --}}
+@foreach ($spSaya as $sp)
+    @php($SPx = \App\Models\SuratPeringatan::class)
+    <div class="alert alert-{{ $sp->dibaca_pada ? 'warning' : 'danger' }} d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-exclamation-octagon me-1"></i>
+            @if (!$sp->dibaca_pada)<strong>Anda menerima {{ $SPx::JENIS[$sp->jenis] }}</strong> ({{ $sp->tanggal->translatedFormat('d M Y') }}): {{ $sp->pelanggaran }}. Mohon dibaca dan dikonfirmasi.
+            @else<strong>{{ $SPx::JENIS[$sp->jenis] }}</strong> masih berlaku s.d. {{ $sp->berlaku_sampai?->translatedFormat('d M Y') }}: {{ $sp->pelanggaran }}.@endif
+        </span>
+        <a href="{{ route('peringatan.show', $sp) }}" class="btn btn-sm btn-{{ $sp->dibaca_pada ? 'outline-dark' : 'danger' }}">{{ $sp->dibaca_pada ? 'Lihat surat' : 'Baca surat' }}</a>
+    </div>
+@endforeach
+
 @if ($pengajuanBawahan)
 <div class="alert alert-warning d-flex justify-content-between align-items-center">
     <span><i class="bi bi-bell me-1"></i> <strong>{{ $pengajuanBawahan }}</strong> pengajuan (cuti, dinas luar, reimburse, dll.) menunggu persetujuan Anda.</span>
