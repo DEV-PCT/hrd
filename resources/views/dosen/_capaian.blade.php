@@ -4,10 +4,10 @@
     $C = \App\Models\CapaianDosen::class;
     $semua = $C::where('dosen_id', $cDosen->id)->get()->groupBy('jenis');
     $akun = auth()->user();
-    // Teguran hanya untuk HRD dan dosen yang bersangkutan
+    // Teguran & catatan pengembangan hanya untuk HRD dan dosen yang bersangkutan
     $lihatTeguran = Gate::allows('admin') || $akun->dosen_id === $cDosen->id || ($cDosen->staff_id && \App\Models\Staff::akunSatuOrang($akun->staff_id)->contains($cDosen->staff_id));
     $roadmap = ($semua['roadmap'] ?? collect())->sortBy(fn ($x) => sprintf('%04d%02d', (int) $x->tahun, $x->bulan ?? 0));
-    $tab = collect(['sertifikat', 'prestasi', 'publikasi', 'rekognisi', ...($lihatTeguran ? ['teguran'] : [])]);
+    $tab = collect(['sertifikat', 'prestasi', 'publikasi', 'rekognisi', ...($lihatTeguran ? ['teguran', 'catatan'] : [])]);
     $bolehRapor = Gate::allows('admin') || \App\Support\Akses::bolehProdi($cDosen->program_studi) || $lihatTeguran;
 @endphp
 <div class="card">
@@ -44,7 +44,7 @@
                         <tr>
                             <td class="text-muted text-nowrap" style="width:92px">{{ $x->tahun }}</td>
                             <td>{{ $x->judul }} @if ($x->kompetensi)<span class="badge text-bg-success">Kompetensi</span>@endif
-                                @if ($x->sumber || ($x->keterangan && $j !== 'teguran'))<div class="text-muted">{{ collect([$x->sumber, $j !== 'teguran' ? $x->keterangan : null])->filter()->join(' · ') }}</div>@endif</td>
+                                @if ($x->sumber || ($x->keterangan && !in_array($j, ['teguran', 'catatan'])))<div class="text-muted">{{ collect([$x->sumber, !in_array($j, ['teguran', 'catatan']) ? $x->keterangan : null])->filter()->join(' · ') }}</div>@endif</td>
                             <td class="text-nowrap">@if ($x->status)<span class="badge text-bg-light border">{{ $x->status }}</span>@endif</td>
                             <td class="text-end">@if ($x->link)<a href="{{ $x->link }}" target="_blank" rel="noopener" title="Buka tautan"><i class="bi bi-box-arrow-up-right"></i></a>@endif</td>
                         </tr>

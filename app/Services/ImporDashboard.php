@@ -339,8 +339,10 @@ class ImporDashboard
                             $tgl = $this->teksTanggal($x[$c] ?? null);
                             if ($uraian === '-') continue;
                             if ($tgl === '-') $tgl = null;
-                            if ($tgl && !preg_match('/\d/', $tgl)) [$uraian, $tgl] = [ucfirst($tgl) . ': ' . $uraian, null];
-                            $hasil['capaian'] += $this->simpanCapaian($dosen, $jenis, ['judul' => $uraian, 'tahun' => $tgl]);
+                            // Kolom kiri berupa catatan (bukan tanggal) di bawah teguran = catatan pengembangan, bukan teguran
+                            $jenisBaris = $jenis;
+                            if ($tgl && !preg_match('/\d/', $tgl)) [$uraian, $tgl, $jenisBaris] = [ucfirst($tgl) . ': ' . $uraian, null, $jenis === 'teguran' ? 'catatan' : $jenis];
+                            $hasil['capaian'] += $this->simpanCapaian($dosen, $jenisBaris, ['judul' => $uraian, 'tahun' => $tgl]);
                         }
                     }
                 }
