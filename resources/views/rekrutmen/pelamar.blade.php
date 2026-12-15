@@ -20,6 +20,9 @@
                     <span class="ms-auto">@include('rekrutmen._disc', ['disc' => $p->profilDisc()])</span>
                 </div>
                 <a href="{{ route('rekrutmen.pelamar.form', $p) }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-2"><i class="bi bi-printer me-1"></i>Form Proses Lamaran Kerja</a>
+                @if ($hrd && $p->status === 'Diterima' && \App\Support\Fitur::penerimaan())
+                    <a href="{{ route('penerimaan.show', $p) }}" class="btn btn-sm btn-success mt-2"><i class="bi bi-person-plus me-1"></i>Proses pegawai baru (SPK & orientasi)</a>
+                @endif
                 @if ($p->catatan)<div class="small text-muted mt-2"><i class="bi bi-chat-left-text me-1"></i>{{ $p->catatan }}</div>@endif
                 @if ($p->diputuskan_oleh)<div class="small text-muted mt-1">Diputuskan {{ $p->diputuskan_oleh }}, {{ $p->diputuskan_pada->translatedFormat('d M Y H:i') }}</div>@endif
             </div>

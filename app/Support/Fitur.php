@@ -26,4 +26,11 @@ class Fitur
         static $ada;
         return $ada ??= self::rekrutmen() && Schema::hasTable('permintaan_pegawai');
     }
+
+    // Penerimaan pegawai baru / SPK & orientasi (migrasi 2026_12_15_000004)
+    public static function penerimaan(): bool
+    {
+        static $ada;
+        return $ada ??= self::rekrutmen() && Schema::hasTable('penerimaan_pegawai');
+    }
 }

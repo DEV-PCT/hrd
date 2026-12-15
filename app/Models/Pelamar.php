@@ -33,6 +33,11 @@ class Pelamar extends Model
         return $this->hasMany(PelamarBerkas::class);
     }
 
+    public function penerimaan()
+    {
+        return $this->hasOne(PenerimaanPegawai::class);
+    }
+
     public function nilai()
     {
         return $this->hasMany(PelamarNilai::class);

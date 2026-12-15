@@ -104,6 +104,16 @@ Route::middleware('auth')->group(function () {
         Route::post('{permintaan}/batal', 'batal')->name('batal');
         Route::post('{permintaan}/putuskan', 'putuskan')->name('putuskan');
     });
+    // Pegawai baru setelah diterima Rektor: SPK/SK & orientasi (HRD)
+    Route::prefix('rekrutmen/pegawai-baru')->name('penerimaan.')->controller(\App\Http\Controllers\PenerimaanController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{pelamar}', 'show')->whereNumber('pelamar')->name('show');
+        Route::post('{pelamar}', 'simpan')->whereNumber('pelamar')->name('simpan');
+        Route::post('data/{penerimaan}/langkah/{kunci}', 'langkah')->name('langkah');
+        Route::post('data/{penerimaan}/tautkan', 'tautkan')->name('tautkan');
+        Route::get('data/{penerimaan}/spk', 'spk')->name('spk');
+        Route::get('data/{penerimaan}/sk', 'sk')->name('sk');
+    });
     // Rekrutmen (HRD) & keputusan Rektor
     Route::prefix('rekrutmen')->name('rekrutmen.')->controller(\App\Http\Controllers\RekrutmenController::class)->group(function () {
         Route::get('/', 'index')->name('index');

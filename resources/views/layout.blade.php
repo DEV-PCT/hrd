@@ -159,6 +159,7 @@
         : ($admin ? \App\Models\PermintaanPegawai::where('status', 'Disetujui')->count() : 0));
     $menuPermintaan = $permintaan && ($admin || $sayaRektor || \App\Models\PermintaanPegawai::bolehAjukan($akunSaya, false))
         ? ['permintaan.index', 'file-earmark-person', 'Permintaan Pegawai', 'aktif' => 'permintaan.*', 'badge' => $permintaanBadge] : null;
+    $pegawaiBaru = $admin && \App\Support\Fitur::penerimaan() ? \App\Models\Pelamar::where('status', 'Diterima')->whereDoesntHave('penerimaan')->count() : 0;
     $trainingMenunggu = $rekrutmen && $admin ? \App\Models\RiwayatTraining::where('status', 'Menunggu')->count() : 0;
     $menu = array_filter([
         $dasbor ? ['grup', 'grupDashboard', 'Dashboard', 'speedometer2', null, \App\Support\Akses::dashboardPegawai() ? [$saya, ...$dasbor] : [['dashboard', 'house', 'Ringkasan', 'aktif' => 'dashboard'], ...$dasbor]]
@@ -180,8 +181,9 @@
             ...($menuPermintaan ? [$menuPermintaan] : []),
             ['rekrutmen.index', 'briefcase', 'Lowongan & Pelamar', 'aktif' => ['rekrutmen.index', 'rekrutmen.lowongan.*', 'rekrutmen.pelamar']],
             ['rekrutmen.keputusan', 'person-check', 'Keputusan Rektor', 'aktif' => 'rekrutmen.keputusan', 'badge' => $usulanRekrutmen],
+            ...(\App\Support\Fitur::penerimaan() ? [['penerimaan.index', 'person-plus', 'Pegawai Baru', 'aktif' => 'penerimaan.*', 'badge' => $pegawaiBaru]] : []),
             ['rekrutmen.jalur', 'signpost-split', 'Jalur & Tahap Seleksi', 'aktif' => 'rekrutmen.jalur'],
-        ], 'badge' => $usulanRekrutmen + $permintaanBadge] : null,
+        ], 'badge' => $usulanRekrutmen + $permintaanBadge + $pegawaiBaru] : null,
         !$admin && $menuPermintaan ? [$menuPermintaan[0], 'permintaan.*', $menuPermintaan[1], $menuPermintaan[2], 'badge' => $permintaanBadge] : null,
         !$admin && $rekrutmen && $usulanRekrutmen && \App\Models\Pejabat::peranDari(\App\Models\Staff::akunSatuOrang(auth()->user()?->staff_id))->contains('rektor')
             ? ['rekrutmen.keputusan', 'rekrutmen.*', 'person-check', 'Keputusan Rekrutmen', 'badge' => $usulanRekrutmen] : null,
