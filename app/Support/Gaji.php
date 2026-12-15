@@ -22,7 +22,10 @@ class Gaji
         'beban_sks' => ['Beban wajib mengajar dosen (SKS/semester)', 12, 'Sesuai SK dosen tetap: setara 12 SKS'],
         'tarif_sks' => ['Honor mengajar per SKS kelebihan per bulan (Rp)', 50000, 'Honor = (SKS diampu − beban wajib) × tarif'],
         'tarif_kurang_sks' => ['Potongan kewajiban mengajar per SKS kurang per bulan (Rp)', 50000, 'Potongan = (beban wajib − SKS diampu) × tarif'],
-        'telat_per_menit' => ['Potongan keterlambatan per menit (Rp)', 1000, 'Menit terlambat diambil dari Input Kehadiran bulan itu'],
+        'telat_30' => ['Potongan terlambat 1–30 menit (Rp)', 30000, 'Total menit terlambat sebulan dari Input Kehadiran'],
+        'telat_60' => ['Potongan terlambat 31–60 menit (Rp)', 60000, ''],
+        'telat_90' => ['Potongan terlambat 61–90 menit (Rp)', 100000, ''],
+        'telat_lebih' => ['Potongan terlambat lebih dari 90 menit (Rp)', 150000, ''],
         'tarif_checkin' => ['Potongan tidak check in/out per kejadian (Rp)', 25000, 'Jumlah kejadian diisi HRD per slip'],
     ];
 
@@ -101,7 +104,10 @@ class Gaji
         if (isset($isi['kewajiban_mengajar'])) $kurang = (int) $isi['kewajiban_mengajar'];
 
         $menit = (int) \App\Models\Kehadiran::whereIn('staff_id', Staff::where('nip', $slip->nip)->pluck('id'))->where('tahun', $p->tahun)->where('bulan', $p->bulan)->sum('terlambat_menit');
-        $telat = isset($isi['keterlambatan']) ? (int) $isi['keterlambatan'] : $menit * (int) self::aturan('telat_per_menit');
+        // Potongan berjenjang dari total menit terlambat sebulan: 1–30, 31–60, 61–90, >90 menit
+        $tarifTelat = match (true) { $menit <= 0 => 0, $menit <= 30 => self::aturan('telat_30'), $menit <= 60 => self::aturan('telat_60'),
+            $menit <= 90 => self::aturan('telat_90'), default => self::aturan('telat_lebih') };
+        $telat = isset($isi['keterlambatan']) ? (int) $isi['keterlambatan'] : (int) $tarifTelat;
         $checkin = (int) ($isi['checkin_kali'] ?? 0) * (int) self::aturan('tarif_checkin');
         $lain = (int) ($isi['potongan_lain'] ?? 0);
 
