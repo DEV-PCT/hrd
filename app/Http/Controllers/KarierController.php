@@ -50,7 +50,7 @@ class KarierController extends Controller
             'pengalaman' => ['nullable', 'string', 'max:3000'],
             'setuju' => ['accepted'],
         ];
-        foreach ($berkasWajib as $i => $nama) $aturan["berkas.$i"] = ['required', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png'];
+        foreach ($berkasWajib as $i => $nama) $aturan["berkas.$i"] = [Lowongan::berkasOpsional($nama) ? 'nullable' : 'required', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png'];
         $data = $request->validate($aturan, [
             'email.unique' => 'Email ini sudah dipakai melamar lowongan ini. Cek status lamaran Anda.',
             'berkas.*.required' => 'Semua berkas wajib diunggah.',
@@ -64,6 +64,7 @@ class KarierController extends Controller
             ]);
             foreach ($berkasWajib as $i => $nama) {
                 $f = $request->file("berkas.$i");
+                if (!$f) continue;   // berkas opsional yang tidak diunggah
                 $p->berkas()->create(['nama' => $nama, 'berkas' => $f->store("rekrutmen/{$l->kode}/{$p->kode}"),
                     'nama_berkas' => mb_substr($f->getClientOriginalName(), 0, 255), 'ukuran' => $f->getSize()]);
             }

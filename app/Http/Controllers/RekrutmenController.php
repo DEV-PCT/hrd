@@ -109,6 +109,21 @@ class RekrutmenController extends Controller
         return back()->with('ok', "Jalur {$data['nama']} disimpan.");
     }
 
+    public function terapkanSop(JalurSeleksi $jalur)
+    {
+        $this->hrd();
+        $jalur->terapkanSop();
+        return back()->with('ok', "Tahap {$jalur->nama} diganti dengan susunan SOP.");
+    }
+
+    // Cetak Form Proses Lamaran Kerja (format SOP)
+    public function cetakForm(Pelamar $pelamar)
+    {
+        $this->hrd(true);
+        $pelamar->load(['lowongan.tahap', 'berkas', 'nilai.tahap']);
+        return view('rekrutmen.form-lamaran', ['p' => $pelamar]);
+    }
+
     // $milik: 'jalur' (master) atau 'lowongan'
     public function tambahTahap(Request $request, string $milik, int $id)
     {

@@ -41,7 +41,7 @@
                 <div class="col-12"><label class="form-label small mb-1">Pengalaman kerja / mengajar / penelitian</label><textarea name="pengalaman" rows="3" class="form-control" maxlength="3000">{{ old('pengalaman') }}</textarea></div>
                 <div class="col-12 fw-semibold small text-primary mt-3">Berkas <span class="fw-normal text-muted">(PDF/JPG/PNG, maks. 5 MB per berkas)</span></div>
                 @foreach ($l->berkas_wajib ?: \App\Models\Lowongan::BERKAS_BAWAAN as $i => $nama)
-                    <div class="col-md-6"><label class="form-label small mb-1">{{ $nama }} *</label><input type="file" name="berkas[{{ $i }}]" class="form-control form-control-sm" required accept=".pdf,.jpg,.jpeg,.png"></div>
+                    <div class="col-md-6">@php($opsional = \App\Models\Lowongan::berkasOpsional($nama))<label class="form-label small mb-1">{{ $nama }}{{ $opsional ? '' : ' *' }}</label><input type="file" name="berkas[{{ $i }}]" class="form-control form-control-sm" @required(!$opsional) accept=".pdf,.jpg,.jpeg,.png"></div>
                 @endforeach
                 <div class="col-12 mt-3"><div class="form-check"><input type="checkbox" name="setuju" value="1" class="form-check-input" id="setuju" required>
                     <label class="form-check-label small" for="setuju">Saya menyatakan data dan berkas yang saya kirim benar, dan bersedia mengikuti seluruh tahap seleksi.</label></div></div>

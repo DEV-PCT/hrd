@@ -100,6 +100,7 @@ Route::middleware('auth')->group(function () {
         Route::get('jalur', 'jalur')->name('jalur');
         Route::post('jalur', 'simpanJalur')->name('jalur.simpan');
         Route::put('jalur/{jalur}', 'simpanJalur')->name('jalur.ubah');
+        Route::post('jalur/{jalur}/sop', 'terapkanSop')->name('jalur.sop');
         Route::post('{milik}/{id}/tahap', 'tambahTahap')->whereIn('milik', ['jalur', 'lowongan'])->whereNumber('id')->name('tahap.tambah');
         Route::put('{milik}/tahap/{tahap}', 'ubahTahap')->whereIn('milik', ['jalur', 'lowongan'])->name('tahap.ubah');
         Route::delete('{milik}/tahap/{tahap}', 'hapusTahap')->whereIn('milik', ['jalur', 'lowongan'])->name('tahap.hapus');
@@ -110,6 +111,7 @@ Route::middleware('auth')->group(function () {
         Route::put('lowongan/{lowongan}', 'update')->name('lowongan.update');
         Route::post('lowongan/{lowongan}/jadwal', 'jadwal')->name('lowongan.jadwal');
         Route::get('pelamar/{pelamar}', 'pelamar')->name('pelamar');
+        Route::get('pelamar/{pelamar}/form', 'cetakForm')->name('pelamar.form');
         Route::post('pelamar/{pelamar}/nilai/{tahap}', 'nilai')->name('pelamar.nilai');
         Route::post('pelamar/{pelamar}/status', 'status')->name('pelamar.status');
         Route::post('pelamar/{pelamar}/putuskan', 'putuskan')->name('pelamar.putuskan');

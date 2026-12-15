@@ -15,7 +15,11 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             <span><span class="badge {{ $j->kategori === 'dosen' ? 'text-bg-primary' : 'text-bg-success' }} me-1">{{ \App\Models\JalurSeleksi::KATEGORI[$j->kategori] }}</span> <strong>{{ $j->nama }}</strong>
                 @unless ($j->aktif)<span class="badge text-bg-secondary">Nonaktif</span>@endunless</span>
-            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#jalur{{ $j->id }}">Ubah jalur</button>
+            <span class="d-flex gap-1">
+                <form method="post" action="{{ route('rekrutmen.jalur.sop', $j) }}" onsubmit="return confirm('Ganti semua tahap {{ $j->nama }} dengan susunan SOP {{ \App\Models\JalurSeleksi::KATEGORI[$j->kategori] }}? Lowongan yang sudah dibuat tidak berubah.')">@csrf
+                    <button class="btn btn-sm btn-outline-primary" title="Seleksi administrasi → tes → wawancara → psikotes → wawancara akhir Rektor"><i class="bi bi-journal-check me-1"></i>Terapkan susunan SOP</button></form>
+                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#jalur{{ $j->id }}">Ubah jalur</button>
+            </span>
         </div>
         <div class="collapse" id="jalur{{ $j->id }}"><div class="card-body bg-light border-bottom">
             <form method="post" action="{{ route('rekrutmen.jalur.ubah', $j) }}" class="row g-2 align-items-end">@csrf @method('PUT')

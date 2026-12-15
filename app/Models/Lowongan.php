@@ -13,7 +13,14 @@ class Lowongan extends Model
     protected $casts = ['berkas_wajib' => 'array', 'buka' => 'date', 'tutup' => 'date'];
 
     const STATUS = ['draf' => 'Draf', 'buka' => 'Dibuka', 'tutup' => 'Ditutup', 'selesai' => 'Selesai'];
-    const BERKAS_BAWAAN = ['CV', 'Ijazah terakhir', 'Transkrip nilai', 'KTP', 'Pas foto'];
+    // Sesuai Form Proses Lamaran Kerja (SOP). Akhiran "(opsional)" = boleh tidak diunggah.
+    const BERKAS_BAWAAN = ['Surat lamaran kerja', 'Riwayat hidup (CV)', 'Pas foto warna', 'Ijazah terakhir (legalisir)', 'Transkrip nilai', 'KTP',
+        'SKCK', 'Sertifikat pendukung (opsional)'];
+
+    public static function berkasOpsional(string $nama): bool
+    {
+        return str_ends_with(mb_strtolower(trim($nama)), '(opsional)');
+    }
 
     public function getRouteKeyName(): string
     {
