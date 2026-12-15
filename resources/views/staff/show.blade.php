@@ -51,10 +51,6 @@
 
         @if (\App\Support\Fitur::rekrutmen())@include('training._profil')@endif
 
-        @php($profilDosen = $staff->dosen ?? \App\Models\Dosen::whereIn('staff_id', \App\Models\Staff::satuOrang([$staff->id]))->first())
-        @include('dosen._kompetensi', ['kDosen' => $profilDosen])
-        @include('dosen._capaian', ['cDosen' => $profilDosen])
-
         @php($ds = $staff->dosen)
         @if ($ds || Gate::allows('admin'))
         <div class="card">
@@ -81,5 +77,11 @@
         @if (\App\Support\Fitur::dokumen())@include('dokumen._profil')@endif
         @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => $staff->id == auth()->user()->staff_id])
     </div>
+    {{-- Khusus dosen: karier & capaian butuh lebar penuh --}}
+    @php($profilDosen = $staff->dosen ?? \App\Models\Dosen::whereIn('staff_id', \App\Models\Staff::satuOrang([$staff->id]))->first())
+    @if ($profilDosen)
+        <div class="col-xl-8">@include('dosen._capaian', ['cDosen' => $profilDosen])</div>
+        <div class="col-xl-4">@include('dosen._kompetensi', ['kDosen' => $profilDosen])</div>
+    @endif
 </div>
 @endsection

@@ -11,7 +11,7 @@
 
 @section('content')
 <div class="row g-3">
-    <div class="col-md-6">
+    <div class="col-xl-4 d-flex flex-column gap-3">
         <div class="card">
             <div class="card-header">Data Dosen</div>
             <table class="table mb-0">
@@ -27,11 +27,11 @@
                 <tr><th>Kontak</th><td>{{ $dosen->no_hp ?? '-' }}{{ $dosen->email ? ' · '.$dosen->email : '' }}</td></tr>
             </table>
         </div>
-    </div>
-    <div class="col-md-6 d-flex flex-column gap-3">
         @include('riwayat._daftar', ['staffId' => $dosen->staff_id, 'dosenId' => $dosen->id])
-        @include('dosen._kompetensi', ['kDosen' => $dosen])
+    </div>
+    <div class="col-xl-8 d-flex flex-column gap-3">
         @include('dosen._capaian', ['cDosen' => $dosen])
+        @include('dosen._kompetensi', ['kDosen' => $dosen])
     </div>
 </div>
 @endsection
