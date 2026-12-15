@@ -187,11 +187,14 @@
         !$admin && $menuPermintaan ? [$menuPermintaan[0], 'permintaan.*', $menuPermintaan[1], $menuPermintaan[2], 'badge' => $permintaanBadge] : null,
         !$admin && $rekrutmen && $usulanRekrutmen && \App\Models\Pejabat::peranDari(\App\Models\Staff::akunSatuOrang(auth()->user()?->staff_id))->contains('rektor')
             ? ['rekrutmen.keputusan', 'rekrutmen.*', 'person-check', 'Keputusan Rekrutmen', 'badge' => $usulanRekrutmen] : null,
+        $admin ? ['grup', 'grupKarier', 'Karier & Disiplin', 'signpost-2', null, collect(\App\Support\AlurSop::DATA)
+            ->map(fn ($a, $k) => ['alur.show', $a['ikon'], $a['judul'], 'aktif' => 'alur.show', 'param' => $k])->values()->all()] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,
         $admin ? ['grup', 'grupPengaturan', 'Pengaturan', 'gear', 'pengaturan.index', \App\Support\Menu::pengaturan()] : null,
     ]);
-    $aktif = fn ($m) => isset($m['aktif']) ? request()->routeIs($m['aktif'])
-        : request()->routeIs($m[0]) || (str_ends_with($m[0], '.index') && request()->routeIs(\Illuminate\Support\Str::beforeLast($m[0], '.') . '.*'));
+    $aktif = fn ($m) => isset($m['param']) ? request()->routeIs($m[0]) && request()->route('jenis') === $m['param']
+        : (isset($m['aktif']) ? request()->routeIs($m['aktif'])
+        : request()->routeIs($m[0]) || (str_ends_with($m[0], '.index') && request()->routeIs(\Illuminate\Support\Str::beforeLast($m[0], '.') . '.*')));
 @endphp
 
 {{-- Offcanvas: sidebar tetap di desktop, laci di mobile --}}
@@ -218,7 +221,7 @@
             <div class="collapse {{ $buka ? 'show' : '' }}" id="{{ $id }}">
                 <nav class="nav flex-column gap-1 ms-3 mb-1">
                     @foreach ($item as $i)
-                        <a href="{{ route($i[0], !empty($i['badge']) && $i[0] === 'pengajuan.index' ? ['tab' => 'tugas'] : []) }}" class="nav-link py-1 small d-flex align-items-center {{ $aktif($i) ? 'active' : '' }}">
+                        <a href="{{ route($i[0], isset($i['param']) ? $i['param'] : (!empty($i['badge']) && $i[0] === 'pengajuan.index' ? ['tab' => 'tugas'] : [])) }}" class="nav-link py-1 small d-flex align-items-center {{ $aktif($i) ? 'active' : '' }}">
                             <i class="bi bi-{{ $i[1] }} me-2"></i>{{ $i[2] }}@if (!empty($i['badge']))<span class="badge rounded-pill text-bg-danger ms-auto" title="Menunggu tindakan Anda">{{ $i['badge'] }}</span>@endif
                         </a>
                     @endforeach

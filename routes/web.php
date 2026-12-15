@@ -104,6 +104,8 @@ Route::middleware('auth')->group(function () {
         Route::post('{permintaan}/batal', 'batal')->name('batal');
         Route::post('{permintaan}/putuskan', 'putuskan')->name('putuskan');
     });
+    // Alur SOP modul yang sedang disiapkan (promosi, mutasi, demosi, surat peringatan)
+    Route::get('alur/{jenis}', [\App\Http\Controllers\AlurController::class, 'show'])->whereIn('jenis', array_keys(\App\Support\AlurSop::DATA))->name('alur.show');
     // Pegawai baru setelah diterima Rektor: SPK/SK & orientasi (HRD)
     Route::prefix('rekrutmen/pegawai-baru')->name('penerimaan.')->controller(\App\Http\Controllers\PenerimaanController::class)->group(function () {
         Route::get('/', 'index')->name('index');
