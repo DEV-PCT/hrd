@@ -10,9 +10,10 @@
 @endsection
 
 @section('content')
+@php($profilDosen = $staff->dosen ?? \App\Models\Dosen::whereIn('staff_id', \App\Models\Staff::satuOrang([$staff->id]))->first())
 <div class="row g-3">
-    <div class="col-md-6">
-        <div class="card h-100">
+    <div class="{{ $profilDosen ? 'col-xl-4 d-flex flex-column gap-3' : 'col-md-6' }}">
+        <div class="card {{ $profilDosen ? '' : 'h-100' }}">
             <div class="card-header">Data Pokok <small class="text-muted">(eUniversity)</small></div>
             <table class="table mb-0">
                 <tr><th style="width:40%">NIP</th><td>{{ $staff->nip ?? '-' }}</td></tr>
@@ -27,8 +28,10 @@
                 <tr><th>Alamat</th><td>{{ $staff->alamat ?? '-' }}</td></tr>
             </table>
         </div>
+    @if (!$profilDosen)
     </div>
     <div class="col-md-6 d-flex flex-column gap-3">
+    @endif
         <div class="card">
             <div class="card-header">Kepegawaian <small class="text-muted">(HRD)</small></div>
             <table class="table mb-0">
@@ -72,16 +75,21 @@
             @endif
         </div>
         @endif
+    @if ($profilDosen)
+        @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => $staff->id == auth()->user()->staff_id])
+    </div>
+    {{-- Dosen: karier & capaian, kompetensi, dokumen di kolom lebar --}}
+    <div class="col-xl-8 d-flex flex-column gap-3">
+        @include('dosen._capaian', ['cDosen' => $profilDosen])
+        @include('dosen._kompetensi', ['kDosen' => $profilDosen])
+        @if (\App\Support\Fitur::dokumen())@include('dokumen._profil')@endif
+    </div>
+    @else
     </div>
     <div class="col-md-6">
         @if (\App\Support\Fitur::dokumen())@include('dokumen._profil')@endif
         @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => $staff->id == auth()->user()->staff_id])
     </div>
-    {{-- Khusus dosen: karier & capaian butuh lebar penuh --}}
-    @php($profilDosen = $staff->dosen ?? \App\Models\Dosen::whereIn('staff_id', \App\Models\Staff::satuOrang([$staff->id]))->first())
-    @if ($profilDosen)
-        <div class="col-xl-8">@include('dosen._capaian', ['cDosen' => $profilDosen])</div>
-        <div class="col-xl-4">@include('dosen._kompetensi', ['kDosen' => $profilDosen])</div>
     @endif
 </div>
 @endsection
