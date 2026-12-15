@@ -51,6 +51,8 @@
 
         @if (\App\Support\Fitur::rekrutmen())@include('training._profil')@endif
 
+        @include('dosen._kompetensi', ['kDosen' => $staff->dosen ?? \App\Models\Dosen::whereIn('staff_id', \App\Models\Staff::satuOrang([$staff->id]))->first()])
+
         @php($ds = $staff->dosen)
         @if ($ds || Gate::allows('admin'))
         <div class="card">
