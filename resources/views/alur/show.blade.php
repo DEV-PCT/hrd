@@ -2,7 +2,7 @@
 @section('title', $a['judul'])
 
 @section('content')
-@php($warna = ['Rektor' => 'danger', 'HRD' => 'primary', 'Wakil Rektor II' => 'warning', 'Koordinator Divisi' => 'success', 'Tim investigasi' => 'info', 'Atasan langsung' => 'success', 'Pegawai' => 'secondary', 'Sistem' => 'dark'])
+@php($warna = ['Rektor' => 'danger', 'Rektor Yayasan' => 'danger', 'HRD' => 'primary', 'Wakil Rektor II' => 'warning', 'Koordinator Divisi' => 'success', 'Tim investigasi' => 'info', 'Atasan langsung' => 'success', 'Pegawai' => 'secondary', 'Sistem' => 'dark'])
 <div class="alert alert-warning d-flex align-items-center gap-2 small"><i class="bi bi-cone-striped fs-5"></i>
     <div><strong>Modul sedang disiapkan.</strong> Halaman ini menampilkan alur kerjanya dulu sebagai panduan; pengajuan dan persetujuan online menyusul.</div></div>
 
