@@ -11,7 +11,7 @@
     ['Diperiksa HRD', $jumlah['usulan'] ?? 0, 'hourglass-split', route('peringatan.index', ['status' => 'usulan']), 'usulan baru', 'warning'],
     ['Menunggu Rektor', $jumlah['menunggu_rektor'] ?? 0, 'person-check', route('peringatan.index', ['status' => 'menunggu_rektor']), 'SP2 / SP3', 'info'],
     ['Terbit', $jumlah['terbit'] ?? 0, 'file-earmark-text', route('peringatan.index', ['status' => 'terbit']), 'termasuk yang kedaluwarsa', 'danger'],
-    ['Ditolak', $jumlah['ditolak'] ?? 0, 'x-circle', route('peringatan.index', ['status' => 'ditolak']), 'tidak diterbitkan', 'secondary'],
+    ['Ditolak', $jumlah['ditolak'] ?? 0, 'x-circle', route('peringatan.index', ['status' => 'ditolak']), 'tidak diterbitkan', 'purple'],
 ]])
 
 <div class="card">
