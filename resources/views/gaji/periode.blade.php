@@ -7,6 +7,14 @@
 @section('content')
 @php($R = fn ($n) => \App\Models\GajiSlip::rp($n))
 @php($kunci = $p->terkunci())
+@include('gaji._langkah', ['langkah' => $kunci ? 5 : 3])
+@unless ($kunci)
+    <div class="alert alert-info small d-flex align-items-center gap-2"><i class="bi bi-lightbulb fs-5"></i>
+        <div>Periksa slip tiap pegawai, koreksi bila perlu (tombol <i class="bi bi-pencil"></i>). Setelah benar, klik <strong>Kunci & terbitkan slip</strong> agar slip bisa dilihat pegawai.
+            <a href="{{ route('gaji.pratinjau', ['bulan' => sprintf('%04d-%02d', $p->tahun, $p->bulan), 'hari_kerja' => $p->hari_kerja]) }}">Kembali ke honor mengajar</a></div></div>
+@else
+    <div class="alert alert-success small"><i class="bi bi-check-circle me-1"></i>Periode dikunci {{ $p->dikunci_pada?->translatedFormat('d M Y H:i') }}{{ $p->dikunci_oleh ? ' oleh ' . $p->dikunci_oleh : '' }}. Slip sudah bisa dilihat pegawai di menu Slip Gaji.</div>
+@endunless
 @if ($belumMaster)<div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i>{{ $belumMaster }} pegawai aktif belum punya master gaji sehingga tidak ikut dihitung. <a href="{{ route('gaji.master', ['isi' => 'belum']) }}">Isi master gaji</a></div>@endif
 
 @include('_kartu-angka', ['kolom' => 'row-cols-2 row-cols-md-4', 'kartu' => [

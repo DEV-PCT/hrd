@@ -6,6 +6,7 @@
 
 @section('content')
 @php($rp = fn ($v) => number_format((int) $v, 0, ',', '.'))
+@include('gaji._langkah', ['langkah' => 2])
 <form method="post" action="{{ route('gaji.periode.buat') }}" class="card">@csrf
     <input type="hidden" name="bulan" value="{{ $d['bulan'] }}"><input type="hidden" name="hari_kerja" value="{{ $d['hari_kerja'] }}">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -37,8 +38,8 @@
     </table></div>
     <div class="card-footer d-flex justify-content-between align-items-center">
         <small class="text-muted">Gaji dihitung untuk {{ $jumlah }} pegawai (termasuk tenaga kependidikan).</small>
-        <div><a href="{{ route('gaji.index') }}" class="btn btn-outline-secondary">Batal</a>
-            <button class="btn btn-primary"><i class="bi bi-play-fill me-1"></i>Proses gaji</button></div>
+        <div><a href="{{ route('gaji.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+            <button class="btn btn-primary">Proses gaji & lanjut periksa slip <i class="bi bi-arrow-right ms-1"></i></button></div>
     </div>
 </form>
 @endsection

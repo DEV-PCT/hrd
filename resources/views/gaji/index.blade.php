@@ -2,6 +2,7 @@
 @section('title', 'Proses Gaji')
 
 @section('content')
+@include('gaji._langkah', ['langkah' => 1])
 <div class="row g-3">
     <div class="col-lg-4">
         <div class="card">
@@ -9,7 +10,7 @@
             <form method="get" action="{{ route('gaji.pratinjau') }}" class="card-body d-flex flex-column gap-2">
                 <div><label class="form-label small mb-1">Periode</label><input type="month" name="bulan" value="{{ now()->format('Y-m') }}" class="form-control" required></div>
                 <div><label class="form-label small mb-1">Jumlah hari kerja</label><input type="number" name="hari_kerja" value="20" min="1" max="31" class="form-control" required></div>
-                <button class="btn btn-primary"><i class="bi bi-eye me-1"></i>Pratinjau honor mengajar</button>
+                <button class="btn btn-primary">Lanjut: honor mengajar <i class="bi bi-arrow-right ms-1"></i></button>
                 <div class="form-text">Dihitung untuk {{ $master }} pegawai aktif yang sudah punya master gaji. Sebelum diproses, honor & kewajiban mengajar dosen ditampilkan dulu dan bisa diubah manual.</div>
             </form>
         </div>
