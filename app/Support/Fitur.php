@@ -33,4 +33,11 @@ class Fitur
         static $ada;
         return $ada ??= self::rekrutmen() && Schema::hasTable('penerimaan_pegawai');
     }
+
+    // Penggajian (migrasi 2026_12_15_000005)
+    public static function gaji(): bool
+    {
+        static $ada;
+        return $ada ??= Schema::hasTable('gaji_slip');
+    }
 }

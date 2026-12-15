@@ -104,6 +104,22 @@ Route::middleware('auth')->group(function () {
         Route::post('{permintaan}/batal', 'batal')->name('batal');
         Route::post('{permintaan}/putuskan', 'putuskan')->name('putuskan');
     });
+    // Penggajian (HRD) & slip gaji pegawai
+    Route::prefix('gaji')->name('gaji.')->controller(\App\Http\Controllers\GajiController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('saya', 'saya')->name('saya');
+        Route::post('periode', 'buatPeriode')->name('periode.buat');
+        Route::get('periode/{periode}', 'periode')->name('periode');
+        Route::post('periode/{periode}/hitung', 'hitungUlang')->name('periode.hitung');
+        Route::post('periode/{periode}/kunci', 'kunci')->name('periode.kunci');
+        Route::delete('periode/{periode}', 'hapusPeriode')->name('periode.hapus');
+        Route::put('slip/{slip}', 'ubahSlip')->name('slip.ubah');
+        Route::get('slip/{slip}/pdf', 'pdf')->name('slip.pdf');
+        Route::get('master', 'master')->name('master');
+        Route::put('master/{nip}', 'simpanMaster')->name('master.simpan');
+        Route::get('pengaturan', 'pengaturan')->name('pengaturan');
+        Route::put('pengaturan', 'simpanPengaturan')->name('pengaturan.simpan');
+    });
     // Alur SOP modul yang sedang disiapkan (promosi, mutasi, demosi, surat peringatan)
     Route::get('alur/{jenis}', [\App\Http\Controllers\AlurController::class, 'show'])->whereIn('jenis', array_keys(\App\Support\AlurSop::DATA))->name('alur.show');
     // Pegawai baru setelah diterima Rektor: SPK/SK & orientasi (HRD)

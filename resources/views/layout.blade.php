@@ -187,6 +187,13 @@
         !$admin && $menuPermintaan ? [$menuPermintaan[0], 'permintaan.*', $menuPermintaan[1], $menuPermintaan[2], 'badge' => $permintaanBadge] : null,
         !$admin && $rekrutmen && $usulanRekrutmen && \App\Models\Pejabat::peranDari(\App\Models\Staff::akunSatuOrang(auth()->user()?->staff_id))->contains('rektor')
             ? ['rekrutmen.keputusan', 'rekrutmen.*', 'person-check', 'Keputusan Rekrutmen', 'badge' => $usulanRekrutmen] : null,
+        $admin && \App\Support\Fitur::gaji() ? ['grup', 'grupGaji', 'Penggajian', 'cash-coin', null, [
+            ['gaji.index', 'calculator', 'Proses Gaji', 'aktif' => ['gaji.index', 'gaji.periode*']],
+            ['gaji.master', 'person-vcard', 'Master Gaji', 'aktif' => 'gaji.master*'],
+            ['gaji.pengaturan', 'sliders', 'Pengaturan Gaji', 'aktif' => 'gaji.pengaturan*'],
+            ['gaji.saya', 'wallet2', 'Slip Gaji Saya', 'aktif' => 'gaji.saya'],
+        ]] : null,
+        !$admin && \App\Support\Fitur::gaji() ? ['gaji.saya', 'gaji.saya', 'wallet2', 'Slip Gaji'] : null,
         $admin ? ['grup', 'grupKarier', 'Karier & Disiplin', 'signpost-2', null, collect(\App\Support\AlurSop::DATA)
             ->map(fn ($a, $k) => ['alur.show', $a['ikon'], $a['judul'], 'aktif' => 'alur.show', 'param' => $k])->values()->all()] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,

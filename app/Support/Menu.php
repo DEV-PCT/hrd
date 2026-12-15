@@ -35,6 +35,7 @@ class Menu
             ['jenis-cuti.index', 'sliders', 'Jenis & Jatah Cuti', 'Jenis cuti dan jatah hari per tahun'],
             ['hari-libur.index', 'calendar-event', 'Kalender Libur', 'Libur nasional & cuti bersama (memotong cuti tahunan)'],
             ['jenis-pengajuan.index', 'ui-checks', 'Jenis Pengajuan', 'Form pengajuan pegawai: isian & alur persetujuan'],
+            ...(Fitur::gaji() ? [['gaji.pengaturan', 'cash-coin', 'Pengaturan Gaji', 'Iuran BPJS, honor & beban mengajar, potongan keterlambatan']] : []),
             ['dokumen.jenis', 'folder2-open', 'Jenis Dokumen', 'Dokumen pribadi pegawai: KTP, NPWP, BPJS, SK, kontrak, dll.'],
             ['pengaturan.audit', 'journal-text', 'Audit Log', 'Jejak login, perubahan data, unduh berkas & ekspor'],
             ['pengaturan.kelengkapan', 'clipboard-check', 'Kelengkapan Data', 'Pegawai tanpa tanggal mulai kerja / Telegram belum terhubung'],
