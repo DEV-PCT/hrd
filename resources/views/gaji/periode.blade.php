@@ -67,10 +67,10 @@
                             <form method="post" action="{{ route('gaji.slip.ubah', $s) }}" class="row g-2">@csrf @method('PUT')
                                 <div class="col-12 small text-muted">Koreksi bulan ini saja; kosongkan untuk memakai hitungan otomatis.</div>
                                 @foreach (['tunjangan_tidak_tetap' => 'Tunjangan tidak tetap', 'honor_mengajar' => 'Honor mengajar', 'kewajiban_mengajar' => 'Potongan kewajiban mengajar', 'keterlambatan' => 'Potongan keterlambatan'] as $k => $l)
-                                    <div class="col-6"><label class="form-label small mb-0">{{ $l }} (Rp)</label><input type="number" min="0" name="{{ $k }}" value="{{ $isi[$k] ?? '' }}" class="form-control form-control-sm" placeholder="otomatis"></div>
+                                    <div class="col-6"><label class="form-label small mb-0">{{ $l }} (Rp)</label><input type="number" min="0" data-uang name="{{ $k }}" value="{{ $isi[$k] ?? '' }}" class="form-control form-control-sm" placeholder="otomatis"></div>
                                 @endforeach
                                 <div class="col-4"><label class="form-label small mb-0">Tidak check in/out (kali)</label><input type="number" min="0" max="31" name="checkin_kali" value="{{ $isi['checkin_kali'] ?? '' }}" class="form-control form-control-sm"></div>
-                                <div class="col-4"><label class="form-label small mb-0">Potongan lain (Rp)</label><input type="number" min="0" name="potongan_lain" value="{{ $isi['potongan_lain'] ?? '' }}" class="form-control form-control-sm"></div>
+                                <div class="col-4"><label class="form-label small mb-0">Potongan lain (Rp)</label><input type="number" min="0" data-uang name="potongan_lain" value="{{ $isi['potongan_lain'] ?? '' }}" class="form-control form-control-sm"></div>
                                 <div class="col-4"><label class="form-label small mb-0">Keterangan lain</label><input name="ket_lain" value="{{ $isi['ket_lain'] ?? '' }}" maxlength="60" class="form-control form-control-sm" placeholder="mis. kasbon"></div>
                                 <div class="col-12"><button class="btn btn-sm btn-primary">Simpan & hitung</button></div>
                             </form>

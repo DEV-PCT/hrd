@@ -24,8 +24,8 @@
                 @php($f = 'm' . md5($s->nip))
                 <td><strong>{{ $s->nama }}</strong><br><span class="text-muted">{{ $s->nip }} · {{ $s->divisi }} · {{ $s->level }}</span>
                     <form method="post" action="{{ route('gaji.master.simpan', $s->nip) }}" id="{{ $f }}">@csrf @method('PUT')</form></td>
-                    <td><input type="number" form="{{ $f }}" name="gaji_pokok" min="0" value="{{ $g?->gaji_pokok }}" class="form-control form-control-sm" required></td>
-                    <td><input type="number" form="{{ $f }}" name="tunjangan_tidak_tetap" min="0" value="{{ $g?->tunjangan_tidak_tetap }}" class="form-control form-control-sm"></td>
+                    <td><input type="number" form="{{ $f }}" name="gaji_pokok" min="0" data-uang value="{{ $g?->gaji_pokok }}" class="form-control form-control-sm" required></td>
+                    <td><input type="number" form="{{ $f }}" name="tunjangan_tidak_tetap" min="0" data-uang value="{{ $g?->tunjangan_tidak_tetap }}" class="form-control form-control-sm"></td>
                     <td><select form="{{ $f }}" name="ptkp" class="form-select form-select-sm">@foreach (\App\Models\GajiPegawai::PTKP as $k)<option @selected(($g?->ptkp ?? 'TK/0') === $k)>{{ $k }}</option>@endforeach</select></td>
                     <td class="text-center"><input type="checkbox" form="{{ $f }}" name="ikut_bpjs" value="1" class="form-check-input" @checked($g?->ikut_bpjs ?? true)></td>
                     <td class="text-center"><input type="checkbox" form="{{ $f }}" name="aktif" value="1" class="form-check-input" @checked($g?->aktif ?? true)></td>

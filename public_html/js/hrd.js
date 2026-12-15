@@ -231,3 +231,30 @@ const HRD = (() => {
     document.addEventListener('DOMContentLoaded', () => inisialisasi());
     return { muat, toast };
 })();
+
+// Input uang (atribut data-uang): tampil 1.250.000 saat diketik, dikirim sebagai angka biasa 1250000
+(function () {
+    const fmt = v => { const d = String(v).replace(/\D/g, ''); return d ? Number(d).toLocaleString('id-ID') : ''; };
+    const siapkan = el => {
+        if (el.dataset.uangSiap) return;
+        el.dataset.uangSiap = 1;
+        const awal = el.value !== '' ? String(Math.round(parseFloat(el.value))) : '';
+        el.type = 'text'; el.inputMode = 'numeric'; el.autocomplete = 'off';
+        el.removeAttribute('step'); el.removeAttribute('min');
+        el.value = fmt(awal);
+        el.addEventListener('input', () => {
+            const sisa = el.value.length - el.selectionStart;
+            el.value = fmt(el.value);
+            const pos = Math.max(0, el.value.length - sisa);
+            el.setSelectionRange(pos, pos);
+        });
+    };
+    document.querySelectorAll('input[data-uang]').forEach(siapkan);
+    // Halaman dimuat lewat AJAX (#halaman ditukar): siapkan input uang yang baru muncul
+    new MutationObserver(() => document.querySelectorAll('input[data-uang]:not([data-uang-siap])').forEach(siapkan))
+        .observe(document.body, { childList: true, subtree: true });
+    // Sebelum kirim: buang titik ribuan (termasuk input yang terhubung lewat atribut form="...")
+    document.addEventListener('submit', e => {
+        Array.from(e.target.elements).forEach(el => { if (el.dataset && el.dataset.uangSiap) el.value = el.value.replace(/\D/g, ''); });
+    }, true);
+})();

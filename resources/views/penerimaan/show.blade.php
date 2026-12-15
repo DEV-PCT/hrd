@@ -34,8 +34,8 @@
                     <div class="col-md-4"><label class="form-label small mb-1">Nomor SK</label><input name="nomor_sk" value="{{ $v('nomor_sk') }}" class="form-control" maxlength="60"></div>
                     <div class="col-md-3"><label class="form-label small mb-1">Tanggal SK</label><input type="date" name="tgl_sk" value="{{ $v('tgl_sk') }}" class="form-control"></div>
                     <div class="col-md-5"></div>
-                    <div class="col-md-4"><label class="form-label small mb-1">Gaji pokok / bulan (Rp)</label><input type="number" name="gaji_pokok" value="{{ $v('gaji_pokok') }}" class="form-control" min="0"></div>
-                    <div class="col-md-4"><label class="form-label small mb-1">Tunjangan transpor / bulan (Rp)</label><input type="number" name="tunjangan_transpor" value="{{ $v('tunjangan_transpor') }}" class="form-control" min="0"></div>
+                    <div class="col-md-4"><label class="form-label small mb-1">Gaji pokok / bulan (Rp)</label><input type="number" data-uang name="gaji_pokok" value="{{ $v('gaji_pokok') }}" class="form-control" min="0"></div>
+                    <div class="col-md-4"><label class="form-label small mb-1">Tunjangan transpor / bulan (Rp)</label><input type="number" data-uang name="tunjangan_transpor" value="{{ $v('tunjangan_transpor') }}" class="form-control" min="0"></div>
                 @endif
                 <div class="col-12"><label class="form-label small mb-1">Catatan</label><input name="catatan" value="{{ $v('catatan') }}" class="form-control" maxlength="255"></div>
             </div>

@@ -10,7 +10,7 @@
     <div class="card-body row g-3">
         @foreach (\App\Support\Gaji::ATURAN as $k => [$label, $bawaan, $ket])
             <div class="col-md-6"><label class="form-label small mb-1">{{ $label }}</label>
-                <input type="number" step="any" min="0" name="{{ $k }}" value="{{ old($k, $nilai[$k] + 0) }}" class="form-control" required>
+                <input type="number" step="any" min="0" @if (preg_match('/^(tarif|telat|batas_upah)/', $k)) data-uang @endif name="{{ $k }}" value="{{ old($k, $nilai[$k] + 0) }}" class="form-control" required>
                 <div class="form-text">{{ $ket ? $ket . ' · ' : '' }}bawaan {{ $bawaan }}</div></div>
         @endforeach
         <div class="col-12"><div class="alert alert-light border small mb-0">
