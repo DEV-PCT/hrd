@@ -21,6 +21,14 @@ use Illuminate\Support\Facades\Route;
 // Halaman publik tujuan QR tanda tangan (tanpa login). Dibatasi 30 permintaan/menit supaya kode tidak bisa ditebak beruntun.
 Route::get('validasi/{kode}', [PengajuanController::class, 'validasi'])->middleware('throttle:30,1')->name('validasi');
 
+// Karier publik: lowongan, lamaran online, cek status (tanpa login)
+Route::prefix('karier')->name('karier.')->controller(\App\Http\Controllers\KarierController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::match(['get', 'post'], 'status', 'status')->middleware('throttle:20,1')->name('status');
+    Route::get('{kode}', 'show')->name('show');
+    Route::post('{kode}', 'lamar')->middleware('throttle:5,1')->name('lamar');
+});
+
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -76,6 +84,38 @@ Route::middleware('auth')->group(function () {
         Route::delete('{dokumen}', 'destroy')->name('hapus');
     });
     Route::resource('dosen', DosenController::class);
+    // Riwayat training: pegawai menambah di profilnya, HRD memverifikasi
+    Route::post('pegawai/{staff}/training', [\App\Http\Controllers\TrainingController::class, 'store'])->name('staff.training.simpan');
+    Route::prefix('training')->name('training.')->controller(\App\Http\Controllers\TrainingController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::put('{training}', 'update')->name('ubah');
+        Route::delete('{training}', 'destroy')->name('hapus');
+        Route::post('{training}/verifikasi', 'verifikasi')->name('verifikasi');
+        Route::get('{training}/berkas', 'berkas')->name('berkas');
+    });
+    // Rekrutmen (HRD) & keputusan Rektor
+    Route::prefix('rekrutmen')->name('rekrutmen.')->controller(\App\Http\Controllers\RekrutmenController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('keputusan', 'keputusan')->name('keputusan');
+        Route::get('jalur', 'jalur')->name('jalur');
+        Route::post('jalur', 'simpanJalur')->name('jalur.simpan');
+        Route::put('jalur/{jalur}', 'simpanJalur')->name('jalur.ubah');
+        Route::post('{milik}/{id}/tahap', 'tambahTahap')->whereIn('milik', ['jalur', 'lowongan'])->whereNumber('id')->name('tahap.tambah');
+        Route::put('{milik}/tahap/{tahap}', 'ubahTahap')->whereIn('milik', ['jalur', 'lowongan'])->name('tahap.ubah');
+        Route::delete('{milik}/tahap/{tahap}', 'hapusTahap')->whereIn('milik', ['jalur', 'lowongan'])->name('tahap.hapus');
+        Route::get('lowongan/baru', 'create')->name('lowongan.create');
+        Route::post('lowongan', 'store')->name('lowongan.store');
+        Route::get('lowongan/{lowongan}', 'papan')->name('lowongan.show');
+        Route::get('lowongan/{lowongan}/ubah', 'edit')->name('lowongan.edit');
+        Route::put('lowongan/{lowongan}', 'update')->name('lowongan.update');
+        Route::post('lowongan/{lowongan}/jadwal', 'jadwal')->name('lowongan.jadwal');
+        Route::get('pelamar/{pelamar}', 'pelamar')->name('pelamar');
+        Route::post('pelamar/{pelamar}/nilai/{tahap}', 'nilai')->name('pelamar.nilai');
+        Route::post('pelamar/{pelamar}/status', 'status')->name('pelamar.status');
+        Route::post('pelamar/{pelamar}/putuskan', 'putuskan')->name('pelamar.putuskan');
+        Route::get('berkas/{berkas}', 'berkas')->name('berkas');
+    });
+
     Route::get('riwayat/impor', [RiwayatController::class, 'imporForm'])->name('riwayat.impor');
     Route::post('riwayat/impor', [RiwayatController::class, 'impor']);
     Route::get('riwayat/template', [RiwayatController::class, 'template'])->name('riwayat.template');

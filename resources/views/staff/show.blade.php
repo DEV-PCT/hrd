@@ -49,6 +49,8 @@
 
         @include('riwayat._daftar', ['staffId' => $staff->id])
 
+        @if (\App\Support\Fitur::rekrutmen())@include('training._profil')@endif
+
         @php($ds = $staff->dosen)
         @if ($ds || Gate::allows('admin'))
         <div class="card">

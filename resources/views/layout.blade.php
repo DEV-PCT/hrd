@@ -149,6 +149,9 @@
     $tugas = \App\Models\Pengajuan::tugas(\App\Models\Staff::akunSatuOrang(auth()->user()->staff_id), \Illuminate\Support\Facades\Gate::allows('admin'));
     $tugasCuti = (clone $tugas)->cuti()->count();
     $tugas = $tugas->count();
+    $rekrutmen = \App\Support\Fitur::rekrutmen();
+    $usulanRekrutmen = $rekrutmen ? \App\Models\Pelamar::where('status', 'Diusulkan')->count() : 0;
+    $trainingMenunggu = $rekrutmen && $admin ? \App\Models\RiwayatTraining::where('status', 'Menunggu')->count() : 0;
     $menu = array_filter([
         $dasbor ? ['grup', 'grupDashboard', 'Dashboard', 'speedometer2', null, \App\Support\Akses::dashboardPegawai() ? [$saya, ...$dasbor] : [['dashboard', 'house', 'Ringkasan', 'aktif' => 'dashboard'], ...$dasbor]]
             : ['dashboard', 'dashboard', 'speedometer2', 'Dashboard'],
@@ -163,7 +166,15 @@
             ['dosen.index', 'mortarboard', 'Data Dosen', 'aktif' => 'dosen*'],
             ['riwayat.index', 'journal-bookmark', 'Studi Lanjut', 'aktif' => 'riwayat*'],
             ['dokumen.pantau', 'hourglass-split', 'SK & Kontrak Habis', 'aktif' => 'dokumen.pantau'],
+            ...($rekrutmen ? [['training.index', 'award', 'Riwayat Training', 'aktif' => 'training.*', 'badge' => $trainingMenunggu]] : []),
         ]] : ['staff.index', 'staff.*', 'people', 'Profil Saya'],
+        $admin && $rekrutmen ? ['grup', 'grupRekrutmen', 'Rekrutmen', 'briefcase', null, [
+            ['rekrutmen.index', 'briefcase', 'Lowongan & Pelamar', 'aktif' => ['rekrutmen.index', 'rekrutmen.lowongan.*', 'rekrutmen.pelamar']],
+            ['rekrutmen.keputusan', 'person-check', 'Keputusan Rektor', 'aktif' => 'rekrutmen.keputusan', 'badge' => $usulanRekrutmen],
+            ['rekrutmen.jalur', 'signpost-split', 'Jalur & Tahap Seleksi', 'aktif' => 'rekrutmen.jalur'],
+        ], 'badge' => $usulanRekrutmen] : null,
+        !$admin && $rekrutmen && $usulanRekrutmen && \App\Models\Pejabat::peranDari(\App\Models\Staff::akunSatuOrang(auth()->user()?->staff_id))->contains('rektor')
+            ? ['rekrutmen.keputusan', 'rekrutmen.*', 'person-check', 'Keputusan Rekrutmen', 'badge' => $usulanRekrutmen] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,
         $admin ? ['grup', 'grupPengaturan', 'Pengaturan', 'gear', 'pengaturan.index', \App\Support\Menu::pengaturan()] : null,
     ]);
