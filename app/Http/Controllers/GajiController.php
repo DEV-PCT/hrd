@@ -39,8 +39,46 @@ class GajiController extends Controller
         [$th, $bl] = array_map('intval', explode('-', $d['bulan']));
         $p = GajiPeriode::firstOrCreate(['tahun' => $th, 'bulan' => $bl], ['hari_kerja' => $d['hari_kerja']]);
         if ($p->terkunci()) return redirect()->route('gaji.periode', $p)->withErrors('Periode ini sudah dikunci.');
+        $p->update(['hari_kerja' => $d['hari_kerja']]);
         $n = Gaji::hitungPeriode($p);
-        return redirect()->route('gaji.periode', $p)->with('ok', "Gaji {$p->nama()} dihitung untuk $n pegawai.");
+        // Isian dari pratinjau: angka yang beda dari hitungan otomatis disimpan sebagai koreksi manual, sama = kembali otomatis
+        $ubah = 0;
+        foreach ((array) $request->input('mengajar', []) as $nip => $v) {
+            if (!$slip = $p->slip()->where('nip', $nip)->first()) continue;
+            $auto = Gaji::mengajar($nip, $slip->staff_id);
+            $isi = $slip->isian ?? [];
+            foreach (['honor_mengajar' => 'honor', 'kewajiban_mengajar' => 'kurang'] as $k => $a) {
+                $nilai = isset($v[$k]) && $v[$k] !== '' ? (int) preg_replace('/\D/', '', $v[$k]) : null;
+                if ($nilai === null || $nilai === $auto[$a]) unset($isi[$k]); else $isi[$k] = $nilai;
+            }
+            if ($isi !== ($slip->isian ?? [])) {
+                $slip->isian = $isi;
+                Gaji::hitungSlip($slip, GajiPegawai::where('nip', $nip)->firstOrFail(), $p);
+                $slip->save();
+                $ubah++;
+            }
+        }
+        return redirect()->route('gaji.periode', $p)->with('ok', "Gaji {$p->nama()} dihitung untuk $n pegawai" . ($ubah ? ", $ubah dosen dengan honor/kewajiban mengajar manual." : "."));
+    }
+
+    // Pratinjau sebelum proses: honor mengajar & kewajiban mengajar dosen bisa diubah manual dulu
+    public function pratinjau(Request $request)
+    {
+        $this->hrd();
+        $d = $request->validate(['bulan' => ['required', 'date_format:Y-m'], 'hari_kerja' => ['required', 'integer', 'between:1,31']]);
+        [$th, $bl] = array_map('intval', explode('-', $d['bulan']));
+        $ada = GajiPeriode::where(['tahun' => $th, 'bulan' => $bl])->first();
+        if ($ada?->terkunci()) return redirect()->route('gaji.periode', $ada)->withErrors('Periode ini sudah dikunci.');
+        $isian = $ada ? $ada->slip()->pluck('isian', 'nip') : collect();
+        $master = GajiPegawai::where('aktif', true)->pluck('nip');
+        $baris = Staff::perOrang(Staff::aktif()->whereIn('nip', $master))->map(function ($s) use ($isian) {
+            $m = Gaji::mengajar($s->nip, $s->id);
+            $i = $isian[$s->nip] ?? [];
+            return (object) [...$m, 'nip' => $s->nip, 'nama' => $s->nama, 'divisi' => $s->divisi,
+                'isi_honor' => $i['honor_mengajar'] ?? null, 'isi_kurang' => $i['kewajiban_mengajar'] ?? null];
+        })->filter(fn ($x) => $x->sks !== null)->sortBy('nama')->values();
+        return view('gaji.pratinjau', ['d' => $d, 'nama' => GajiPeriode::make(['tahun' => $th, 'bulan' => $bl])->nama(), 'baris' => $baris,
+            'jumlah' => Staff::jumlahOrang(Staff::aktif()->whereIn('nip', $master)), 'ada' => $ada]);
     }
 
     public function periode(Request $request, GajiPeriode $periode)

@@ -108,6 +108,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('gaji')->name('gaji.')->controller(\App\Http\Controllers\GajiController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('saya', 'saya')->name('saya');
+        Route::get('pratinjau', 'pratinjau')->name('pratinjau');
         Route::post('periode', 'buatPeriode')->name('periode.buat');
         Route::get('periode/{periode}', 'periode')->name('periode');
         Route::post('periode/{periode}/hitung', 'hitungUlang')->name('periode.hitung');

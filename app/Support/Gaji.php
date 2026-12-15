@@ -81,6 +81,21 @@ class Gaji
         return $staff->count();
     }
 
+    /**
+     * Hitungan otomatis mengajar dosen: SKS periode akademik terbaru dibanding beban wajib.
+     * @return array{sks:?int, periode:?string, honor:int, kurang:int} sks null = bukan dosen
+     */
+    public static function mengajar(string $nip, ?int $staffId = null): array
+    {
+        $dosen = Dosen::whereIn('staff_id', Staff::where('nip', $nip)->pluck('id')->push($staffId))->whereNotNull('api_id')->orderByDesc('aktif')->first();
+        if (!$dosen) return ['sks' => null, 'periode' => null, 'honor' => 0, 'kurang' => 0];
+        $periodeAjar = Mengajar::where('dosen_api_id', $dosen->api_id)->orderByDesc('id')->value('periode');
+        $sks = $periodeAjar ? (int) Mengajar::where('dosen_api_id', $dosen->api_id)->where('periode', $periodeAjar)->sum('sks') : 0;
+        $beban = (int) self::aturan('beban_sks');
+        return ['sks' => $sks, 'periode' => $periodeAjar, 'honor' => max(0, $sks - $beban) * (int) self::aturan('tarif_sks'),
+            'kurang' => max(0, $beban - $sks) * (int) self::aturan('tarif_kurang_sks')];
+    }
+
     public static function hitungSlip(GajiSlip $slip, GajiPegawai $g, GajiPeriode $p): void
     {
         $isi = $slip->isian ?? [];
@@ -91,15 +106,7 @@ class Gaji
         $tunjangan = (int) ($isi['tunjangan_tidak_tetap'] ?? $g->tunjangan_tidak_tetap);
 
         // Mengajar (khusus dosen): SKS periode akademik terbaru dibanding beban wajib
-        [$honor, $kurang, $sks] = [0, 0, null];
-        $dosen = Dosen::whereIn('staff_id', Staff::where('nip', $slip->nip)->pluck('id')->push($slip->staff_id))->whereNotNull('api_id')->orderByDesc('aktif')->first();
-        if ($dosen) {
-            $periodeAjar = Mengajar::where('dosen_api_id', $dosen->api_id)->orderByDesc('id')->value('periode');
-            $sks = $periodeAjar ? (int) Mengajar::where('dosen_api_id', $dosen->api_id)->where('periode', $periodeAjar)->sum('sks') : 0;
-            $beban = (int) self::aturan('beban_sks');
-            $honor = max(0, $sks - $beban) * (int) self::aturan('tarif_sks');
-            $kurang = max(0, $beban - $sks) * (int) self::aturan('tarif_kurang_sks');
-        }
+        ['sks' => $sks, 'honor' => $honor, 'kurang' => $kurang] = self::mengajar($slip->nip, $slip->staff_id);
         if (isset($isi['honor_mengajar'])) $honor = (int) $isi['honor_mengajar'];
         if (isset($isi['kewajiban_mengajar'])) $kurang = (int) $isi['kewajiban_mengajar'];
 

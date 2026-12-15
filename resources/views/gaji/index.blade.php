@@ -6,11 +6,11 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-header"><i class="bi bi-calculator me-1"></i> Hitung gaji bulan</div>
-            <form method="post" action="{{ route('gaji.periode.buat') }}" class="card-body d-flex flex-column gap-2">@csrf
+            <form method="get" action="{{ route('gaji.pratinjau') }}" class="card-body d-flex flex-column gap-2">
                 <div><label class="form-label small mb-1">Periode</label><input type="month" name="bulan" value="{{ now()->format('Y-m') }}" class="form-control" required></div>
                 <div><label class="form-label small mb-1">Jumlah hari kerja</label><input type="number" name="hari_kerja" value="20" min="1" max="31" class="form-control" required></div>
-                <button class="btn btn-primary"><i class="bi bi-play-fill me-1"></i>Hitung</button>
-                <div class="form-text">Dihitung untuk {{ $master }} pegawai aktif yang sudah punya master gaji. Bila periode sudah ada, dihitung ulang (koreksi manual tetap dipakai).</div>
+                <button class="btn btn-primary"><i class="bi bi-eye me-1"></i>Pratinjau honor mengajar</button>
+                <div class="form-text">Dihitung untuk {{ $master }} pegawai aktif yang sudah punya master gaji. Sebelum diproses, honor & kewajiban mengajar dosen ditampilkan dulu dan bisa diubah manual.</div>
             </form>
         </div>
         <div class="list-group mt-3 small">
