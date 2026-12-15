@@ -31,6 +31,7 @@
     <div class="col-md-6 d-flex flex-column gap-3">
         @include('riwayat._daftar', ['staffId' => $dosen->staff_id, 'dosenId' => $dosen->id])
         @include('dosen._kompetensi', ['kDosen' => $dosen])
+        @include('dosen._capaian', ['cDosen' => $dosen])
     </div>
 </div>
 @endsection

@@ -4,14 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// Isi rapor dosen: roadmap karier, sertifikat & training, prestasi, publikasi, rekognisi
+// Isi rapor dosen: roadmap karier, sertifikat & training, prestasi, publikasi, rekognisi, teguran (hanya HRD & dosen ybs)
 class CapaianDosen extends Model
 {
     protected $connection = 'mysql';
     protected $table = 'capaian_dosen';
     protected $guarded = ['id'];
 
-    const JENIS = ['roadmap' => 'Roadmap Karier', 'sertifikat' => 'Sertifikasi & Training', 'prestasi' => 'Prestasi (HKI, Buku, Hibah)', 'publikasi' => 'Publikasi', 'rekognisi' => 'Rekognisi'];
+    const JENIS = ['roadmap' => 'Roadmap Karier', 'sertifikat' => 'Sertifikasi & Training', 'prestasi' => 'Prestasi (HKI, Buku, Hibah)', 'publikasi' => 'Publikasi', 'rekognisi' => 'Rekognisi', 'teguran' => 'Teguran / Peringatan'];
     const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
     // Sertifikat kompetensi (BNSP/LSP) dibedakan dari training biasa

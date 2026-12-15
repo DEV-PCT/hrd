@@ -46,6 +46,21 @@ Artisan::command('hrd:impor-dashboard {hrd} {dosen} {--simpan}', function (strin
     $this->line($this->option('simpan') ? 'Tersimpan.' : 'Uji saja, tidak disimpan. Tambahkan --simpan untuk menyimpan.');
 })->purpose('Impor data kepegawaian, jafung & rasio dari spreadsheet Dashboard HRD/Dosen');
 
+// Impor ulang rapor dosen (tab per dosen di "Dashboard Dosen.xlsx"): roadmap, sertifikat, prestasi, publikasi, rekognisi, teguran.
+// Aman diulang: baris yang sama diperbarui, yang baru ditambahkan. Tanpa --simpan: hanya uji.
+Artisan::command('hrd:impor-rapor {dosen} {--simpan}', function (string $dosen) {
+    $imp = new App\Services\ImporDashboard();
+    $sebelum = App\Models\CapaianDosen::selectRaw('jenis, count(*) c')->groupBy('jenis')->pluck('c', 'jenis');
+    DB::beginTransaction();
+    $rp = $imp->rapor($dosen);
+    $sesudah = App\Models\CapaianDosen::selectRaw('jenis, count(*) c')->groupBy('jenis')->pluck('c', 'jenis');
+    $this->info("Rapor: {$rp['dosen']} dosen, {$rp['capaian']} baris dibaca");
+    foreach ($sesudah as $j => $n) $this->line(str_pad($j, 12) . ($sebelum[$j] ?? 0) . ' → ' . $n);
+    foreach ($rp['tak_cocok'] as $x) $this->warn("  tidak cocok: $x");
+    $this->option('simpan') ? DB::commit() : DB::rollBack();
+    $this->line($this->option('simpan') ? 'Tersimpan.' : 'Uji saja, tidak disimpan. Tambahkan --simpan untuk menyimpan.');
+})->purpose('Impor ulang rapor dosen dari spreadsheet Dashboard Dosen');
+
 // Atasan berlaku per orang: isi atasan akun lain (NIP sama) yang masih kosong. Aman diulang.
 Artisan::command('hrd:samakan-atasan', function () {
     $n = \App\Models\Staff::samakanAtasan();

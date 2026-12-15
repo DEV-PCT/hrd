@@ -51,7 +51,9 @@
 
         @if (\App\Support\Fitur::rekrutmen())@include('training._profil')@endif
 
-        @include('dosen._kompetensi', ['kDosen' => $staff->dosen ?? \App\Models\Dosen::whereIn('staff_id', \App\Models\Staff::satuOrang([$staff->id]))->first()])
+        @php($profilDosen = $staff->dosen ?? \App\Models\Dosen::whereIn('staff_id', \App\Models\Staff::satuOrang([$staff->id]))->first())
+        @include('dosen._kompetensi', ['kDosen' => $profilDosen])
+        @include('dosen._capaian', ['cDosen' => $profilDosen])
 
         @php($ds = $staff->dosen)
         @if ($ds || Gate::allows('admin'))

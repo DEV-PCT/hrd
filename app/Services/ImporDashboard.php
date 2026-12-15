@@ -323,18 +323,25 @@ class ImporDashboard
                     $hasil['capaian'] += $this->simpanCapaian($dosen, $jenis, $isi);
                 }
             }
-            // Rekognisi: kolom tanggal + uraian di bawah judul "Rekognisi Dosen"
-            foreach ($rows as $i => $r) {
-                if (($c = array_search('Rekognisi Dosen', array_map(fn ($v) => trim((string) $v), $r))) === false) {
-                    continue;
-                }
-                foreach (array_slice($rows, $i + 1, 12) as $x) {
-                    $uraian = trim((string) ($x[$c + 1] ?? ''));
-                    if (preg_match('/^(Matakuliah|Publikasi|Skor|Prestasi)/i', trim((string) ($x[$c] ?? '')))) {
-                        break;
+            // Rekognisi & teguran: kolom tanggal + uraian di bawah judul "Rekognisi Dosen" / "Teguran/Peringatan Dosen"
+            foreach (['rekognisi' => 'Rekognisi Dosen', 'teguran' => 'Teguran/Peringatan Dosen'] as $jenis => $label) {
+                foreach ($rows as $i => $r) {
+                    if (($c = array_search($label, array_map(fn ($v) => trim((string) $v), $r))) === false) {
+                        continue;
                     }
-                    if ($uraian) {
-                        $hasil['capaian'] += $this->simpanCapaian($dosen, 'rekognisi', ['judul' => $uraian, 'tahun' => $this->teksTanggal($x[$c] ?? null)]);
+                    foreach (array_slice($rows, $i + 1, 15) as $x) {
+                        $uraian = trim((string) ($x[$c + 1] ?? ''));
+                        if (preg_match('/^(Matakuliah|Publikasi|Skor|Prestasi|Rekognisi|Teguran|Jenjang|Inpassing|Pendidikan|Ganjil|Genap)/i', trim((string) ($x[$c] ?? '')))) {
+                            break;
+                        }
+                        if ($uraian) {
+                            // Kolom kiri biasanya tanggal; kalau berupa catatan (tanpa angka), gabungkan ke uraian
+                            $tgl = $this->teksTanggal($x[$c] ?? null);
+                            if ($uraian === '-') continue;
+                            if ($tgl === '-') $tgl = null;
+                            if ($tgl && !preg_match('/\d/', $tgl)) [$uraian, $tgl] = [ucfirst($tgl) . ': ' . $uraian, null];
+                            $hasil['capaian'] += $this->simpanCapaian($dosen, $jenis, ['judul' => $uraian, 'tahun' => $tgl]);
+                        }
                     }
                 }
             }
