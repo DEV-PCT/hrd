@@ -46,6 +46,11 @@ class StaffController extends Controller
         $akunLain = Staff::whereIn('nip', $staff->pluck('nip')->filter())->orderByDesc('aktif')->orderBy('id')
             ->get(['id', 'nip', 'username', 'divisi', 'level', 'aktif'])->groupBy('nip');
 
+        // Kelengkapan dokumen wajib per orang (NIP)
+        $dokWajib = \App\Support\Fitur::dokumen() ? \App\Models\JenisDokumen::where('aktif', true)->where('wajib', true)->pluck('id') : collect();
+        $dokPunya = $dokWajib->isEmpty() ? collect() : \App\Models\DokumenPegawai::whereIn('nip', $staff->pluck('nip')->filter())
+            ->whereIn('jenis_dokumen_id', $dokWajib)->selectRaw('nip, count(distinct jenis_dokumen_id) c')->groupBy('nip')->pluck('c', 'nip');
+
         // Kartu ringkasan (tidak ikut filter), dihitung per orang (NIP sama = 1)
         $nipAktif = Staff::aktif()->whereNotNull('nip')->where('nip', '!=', '')->pluck('nip')->unique();
         $nipDosen = Staff::whereIn('id', \App\Models\Dosen::where('aktif', true)->whereNotNull('staff_id')->pluck('staff_id'))->pluck('nip')->filter()->unique();
@@ -57,7 +62,7 @@ class StaffController extends Controller
             ['Nonaktif', Staff::jumlahOrang(Staff::where('aktif', false)->whereNotIn('nip', $nipAktif)), 'person-x', route('staff.index', ['status' => 'nonaktif']), 'tanpa akun aktif lain'],
         ];
 
-        return view('staff.index', ['staff' => $staff, 'akunLain' => $akunLain, 'kartu' => $kartu] + $this->pilihan());
+        return view('staff.index', ['staff' => $staff, 'akunLain' => $akunLain, 'dokWajib' => $dokWajib->count(), 'dokPunya' => $dokPunya, 'kartu' => $kartu] + $this->pilihan());
     }
 
     // Halaman Atasan & Bawahan: pilih atasan → lihat bawahannya → tambah/lepas bawahan sekaligus banyak.

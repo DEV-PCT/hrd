@@ -33,7 +33,8 @@ class DashboardController extends Controller
             // [label, jumlah, url, keterangan]; yang perlu dikerjakan tampil di atas
             'tindakan' => collect([
                 ['Pegawai aktif belum punya atasan', Staff::jumlahOrang(Staff::aktif()->whereNull('atasan_id')), route('staff.index', ['atasan' => 'kosong']), 'Atur atasan agar alur persetujuan berjalan'],
-                ['Kontrak berakhir dalam 30 hari', Staff::aktif()->whereBetween('kontrak_berakhir', [today(), today()->addDays(30)])->count(), route('staff.index'), 'Perpanjang atau siapkan pengganti'],
+                ['Kontrak berakhir dalam 2 bulan', Staff::aktif()->whereBetween('kontrak_berakhir', [today(), today()->addDays(60)])->count(), route('staff.index'), 'Perpanjang atau siapkan pengganti'],
+                ...(\App\Support\Fitur::dokumen() ? [['SK jabatan / kontrak habis ≤ 2 bulan', \App\Models\DokumenPegawai::akanHabis()->count(), route('dokumen.pantau'), 'Siapkan SK / kontrak baru']] : []),
                 ['Pengajuan menunggu HRD lebih dari 3 hari', Pengajuan::tugas($this->myStaffIds(), true)->where('updated_at', '<', now()->subDays(3))->count(), route('pengajuan.index', ['tab' => 'tugas']), 'Segera diproses'],
                 ['Nonaktif tanpa tanggal keluar', Staff::where('aktif', false)->whereNull('tanggal_keluar')->count(), route('staff.index', ['status' => 'nonaktif']), 'Isi agar Turn Over terhitung'],
                 ['Studi lanjut lewat target lulus', RiwayatPendidikan::where('status', 'Sedang Studi Lanjut')->where('tahun_lulus', '<', now()->year)->count(), route('riwayat.index'), 'Perbarui status studi'],
@@ -105,6 +106,9 @@ class DashboardController extends Controller
             'pengajuanBawahan' => Pengajuan::tugas($this->myStaffIds(), false)->count(),
             'jenisCuti' => JenisPengajuan::where('kode', 'cuti')->value('id'),
             'jumlahBawahan' => $bawahan->count(),
+            // Rekap keterlambatan & tidak hadir pribadi tahun ini (data bulanan dari Input Kehadiran)
+            'kehadiran' => \App\Models\Kehadiran::whereIn('staff_id', $this->myStaffIds())->where('tahun', now()->year)
+                ->orderBy('bulan')->get()->keyBy('bulan'),
         ]);
     }
 }

@@ -65,6 +65,16 @@ Route::middleware('auth')->group(function () {
     Route::get('pegawai/atasan', [StaffController::class, 'atasan'])->name('staff.atasan');
     Route::post('pegawai/atasan', [StaffController::class, 'aturAtasan'])->name('staff.atasan.simpan');
     Route::resource('pegawai', StaffController::class)->parameters(['pegawai' => 'staff'])->names('staff');
+    // Dokumen pribadi pegawai (SK, KTP, NPWP, BPJS, ...) + pemantauan SK/kontrak yang akan habis
+    Route::post('pegawai/{staff}/dokumen', [\App\Http\Controllers\DokumenPegawaiController::class, 'store'])->name('staff.dokumen.simpan');
+    Route::prefix('dokumen')->name('dokumen.')->controller(\App\Http\Controllers\DokumenPegawaiController::class)->group(function () {
+        Route::get('pantau', 'pantau')->name('pantau');
+        Route::get('jenis', 'jenis')->name('jenis');
+        Route::post('jenis', 'simpanJenis')->name('jenis.simpan');
+        Route::put('jenis/{jenis}', 'simpanJenis')->name('jenis.ubah');
+        Route::get('{dokumen}/unduh', 'unduh')->name('unduh');
+        Route::delete('{dokumen}', 'destroy')->name('hapus');
+    });
     Route::resource('dosen', DosenController::class);
     Route::get('riwayat/impor', [RiwayatController::class, 'imporForm'])->name('riwayat.impor');
     Route::post('riwayat/impor', [RiwayatController::class, 'impor']);

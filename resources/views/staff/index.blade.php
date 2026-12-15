@@ -42,7 +42,7 @@
 </form>
 <div class="table-responsive">
 <table class="table table-hover mb-0 align-middle">
-    <thead><tr><th>NIP</th><th>Nama</th><th>Divisi</th><th>Level</th><th>Atasan</th><th></th></tr></thead>
+    <thead><tr><th>NIP</th><th>Nama</th><th>Divisi</th><th>Level</th><th>Atasan</th>@if ($dokWajib)<th class="text-center">Dokumen</th>@endif<th></th></tr></thead>
     <tbody>
     @forelse ($staff as $s)
         <tr>
@@ -53,10 +53,14 @@
             <td>{{ $s->divisi }}</td>
             <td>{{ $s->level }}</td>
             <td>{!! $s->atasan ? e($s->atasan->nama).'<br><small class="text-muted">'.e($s->atasan->level).'</small>' : '<span class="badge text-bg-warning">Belum diatur</span>' !!}</td>
+            @if ($dokWajib)
+                @php($n = (int) ($dokPunya[$s->nip] ?? 0))
+                <td class="text-center"><a href="{{ route('staff.show', $s) }}#dokumen" class="badge rounded-pill text-decoration-none text-bg-{{ $n >= $dokWajib ? 'success' : ($n ? 'warning' : 'light border') }}" title="Dokumen wajib yang sudah diunggah">{{ $n }}/{{ $dokWajib }}</a></td>
+            @endif
             <td class="text-end"><a href="{{ route('staff.edit', $s) }}" class="btn btn-sm btn-outline-secondary">Ubah</a></td>
         </tr>
     @empty
-        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data. Klik "Sinkron eUniversity".</td></tr>
+        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data. Klik "Sinkron eUniversity".</td></tr>
     @endforelse
     </tbody>
 </table>

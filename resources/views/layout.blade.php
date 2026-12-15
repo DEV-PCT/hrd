@@ -162,6 +162,7 @@
             ['staff.atasan', 'diagram-3', 'Atasan & Bawahan', 'aktif' => 'staff.atasan*'],
             ['dosen.index', 'mortarboard', 'Data Dosen', 'aktif' => 'dosen*'],
             ['riwayat.index', 'journal-bookmark', 'Studi Lanjut', 'aktif' => 'riwayat*'],
+            ['dokumen.pantau', 'hourglass-split', 'SK & Kontrak Habis', 'aktif' => 'dokumen.pantau'],
         ]] : ['staff.index', 'staff.*', 'people', 'Profil Saya'],
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,
         $admin ? ['grup', 'grupPengaturan', 'Pengaturan', 'gear', 'pengaturan.index', \App\Support\Menu::pengaturan()] : null,

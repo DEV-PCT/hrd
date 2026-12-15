@@ -71,6 +71,9 @@
         </div>
         @endif
     </div>
-    <div class="col-md-6">@include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => $staff->id == auth()->user()->staff_id])</div>
+    <div class="col-md-6">
+        @if (\App\Support\Fitur::dokumen())@include('dokumen._profil')@endif
+        @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => $staff->id == auth()->user()->staff_id])
+    </div>
 </div>
 @endsection

@@ -42,6 +42,37 @@
 </div>
 @endif
 
+{{-- Keterlambatan & kehadiran saya (rekap bulanan) --}}
+@if ($kehadiran->isNotEmpty())
+    @php($akhir = $kehadiran->last())
+    @php($menit = (int) $akhir->terlambat_menit)
+    @php($totalMenit = (int) $kehadiran->sum('terlambat_menit'))
+    @php($totalAbsen = (float) $kehadiran->sum('tidak_hadir_hari'))
+    @if ($menit >= 30)
+        <div class="alert alert-{{ $menit >= 60 ? 'danger' : 'warning' }} d-flex gap-2 align-items-center">
+            <i class="bi bi-alarm fs-5"></i>
+            <span>Anda <strong>terlambat {{ $menit }} menit</strong> pada {{ \App\Models\Kehadiran::BULAN[$akhir->bulan] }} {{ $akhir->tahun }}. Mohon perhatikan jam masuk kerja.</span>
+        </div>
+    @endif
+    @include('_kartu-angka', ['kolom' => 'row-cols-1 row-cols-md-3', 'kartu' => [
+        ['Terlambat ' . \App\Models\Kehadiran::BULAN[$akhir->bulan], $menit . ' mnt', 'alarm', null, 'bulan terakhir yang tercatat', $menit >= 60 ? 'danger' : ($menit >= 30 ? 'warning' : 'success')],
+        ['Total terlambat ' . now()->year, $totalMenit . ' mnt', 'clock-history', null, 'rata-rata ' . round($totalMenit / max(1, $kehadiran->count())) . ' mnt / bulan', 'info'],
+        ['Tidak hadir ' . now()->year, ($totalAbsen + 0) . ' hari', 'calendar-x', null, 'di luar cuti', 'purple'],
+    ]])
+    <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-alarm me-1"></i> Keterlambatan Saya {{ now()->year }} <small class="text-muted fw-normal">· menit per bulan</small></div>
+        <div class="table-responsive"><table class="table table-sm small mb-0 tabel-bulan">
+            <thead class="table-light"><tr>@foreach (\App\Models\Kehadiran::BULAN as $b)<th>{{ $b }}</th>@endforeach</tr></thead>
+            <tr>@foreach (\App\Models\Kehadiran::BULAN as $i => $b)
+                @php($v = $kehadiran[$i]->terlambat_menit ?? null)
+                @php($a = (float) ($kehadiran[$i]->tidak_hadir_hari ?? 0))
+                <td><span class="chip {{ $v === null ? 'kosong' : ($v >= 60 ? 'merah' : ($v >= 30 ? 'kuning' : ($v == 0 ? 'nol' : ''))) }}">{{ $v ?? '·' }}</span>@if ($a)<div><span class="absen">{{ $a + 0 }} hr</span></div>@endif</td>
+            @endforeach</tr>
+        </table></div>
+        <div class="card-footer small text-muted"><span class="chip kuning">30+</span> ≥ 30 menit &nbsp; <span class="chip merah">60+</span> ≥ 60 menit &nbsp; <span class="absen">1 hr</span> tidak hadir</div>
+    </div>
+@endif
+
 <div class="row g-3">
     <div class="col-lg-6">
         @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => true])
