@@ -151,6 +151,14 @@
     $tugas = $tugas->count();
     $rekrutmen = \App\Support\Fitur::rekrutmen();
     $usulanRekrutmen = $rekrutmen ? \App\Models\Pelamar::where('status', 'Diusulkan')->count() : 0;
+    // Permintaan pegawai: Rektor melihat yang menunggu keputusan, HRD yang sudah disetujui (siap dibuka lowongannya)
+    $permintaan = \App\Support\Fitur::permintaan();
+    $akunSaya = \App\Models\Staff::akunSatuOrang(auth()->user()?->staff_id);
+    $sayaRektor = $permintaan && \App\Models\Pejabat::peranDari($akunSaya)->contains('rektor');
+    $permintaanBadge = !$permintaan ? 0 : ($sayaRektor ? \App\Models\PermintaanPegawai::where('status', 'Diajukan')->count()
+        : ($admin ? \App\Models\PermintaanPegawai::where('status', 'Disetujui')->count() : 0));
+    $menuPermintaan = $permintaan && ($admin || $sayaRektor || \App\Models\PermintaanPegawai::bolehAjukan($akunSaya, false))
+        ? ['permintaan.index', 'file-earmark-person', 'Permintaan Pegawai', 'aktif' => 'permintaan.*', 'badge' => $permintaanBadge] : null;
     $trainingMenunggu = $rekrutmen && $admin ? \App\Models\RiwayatTraining::where('status', 'Menunggu')->count() : 0;
     $menu = array_filter([
         $dasbor ? ['grup', 'grupDashboard', 'Dashboard', 'speedometer2', null, \App\Support\Akses::dashboardPegawai() ? [$saya, ...$dasbor] : [['dashboard', 'house', 'Ringkasan', 'aktif' => 'dashboard'], ...$dasbor]]
@@ -169,10 +177,12 @@
             ...($rekrutmen ? [['training.index', 'award', 'Riwayat Training', 'aktif' => 'training.*', 'badge' => $trainingMenunggu]] : []),
         ]] : ['staff.index', 'staff.*', 'people', 'Profil Saya'],
         $admin && $rekrutmen ? ['grup', 'grupRekrutmen', 'Rekrutmen', 'briefcase', null, [
+            ...($menuPermintaan ? [$menuPermintaan] : []),
             ['rekrutmen.index', 'briefcase', 'Lowongan & Pelamar', 'aktif' => ['rekrutmen.index', 'rekrutmen.lowongan.*', 'rekrutmen.pelamar']],
             ['rekrutmen.keputusan', 'person-check', 'Keputusan Rektor', 'aktif' => 'rekrutmen.keputusan', 'badge' => $usulanRekrutmen],
             ['rekrutmen.jalur', 'signpost-split', 'Jalur & Tahap Seleksi', 'aktif' => 'rekrutmen.jalur'],
-        ], 'badge' => $usulanRekrutmen] : null,
+        ], 'badge' => $usulanRekrutmen + $permintaanBadge] : null,
+        !$admin && $menuPermintaan ? [$menuPermintaan[0], 'permintaan.*', $menuPermintaan[1], $menuPermintaan[2], 'badge' => $permintaanBadge] : null,
         !$admin && $rekrutmen && $usulanRekrutmen && \App\Models\Pejabat::peranDari(\App\Models\Staff::akunSatuOrang(auth()->user()?->staff_id))->contains('rektor')
             ? ['rekrutmen.keputusan', 'rekrutmen.*', 'person-check', 'Keputusan Rekrutmen', 'badge' => $usulanRekrutmen] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,

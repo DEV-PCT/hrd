@@ -19,4 +19,11 @@ class Fitur
         static $ada;
         return $ada ??= Schema::hasTable('pelamar_nilai') && Schema::hasTable('riwayat_training');
     }
+
+    // Permintaan pegawai (migrasi 2026_12_15_000003)
+    public static function permintaan(): bool
+    {
+        static $ada;
+        return $ada ??= self::rekrutmen() && Schema::hasTable('permintaan_pegawai');
+    }
 }

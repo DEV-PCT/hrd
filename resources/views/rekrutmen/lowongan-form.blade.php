@@ -19,6 +19,11 @@
         <form method="post" action="{{ $l->exists ? route('rekrutmen.lowongan.update', $l) : route('rekrutmen.lowongan.store') }}" class="row g-3">
             @csrf
             @if ($l->exists) @method('PUT') @endif
+            @if ($l->permintaan_pegawai_id)
+                @unless ($l->exists)<input type="hidden" name="permintaan_pegawai_id" value="{{ $l->permintaan_pegawai_id }}">@endunless
+                <div class="col-12"><div class="alert alert-success small mb-0"><i class="bi bi-file-earmark-check me-1"></i>Berdasarkan
+                    <a href="{{ route('permintaan.show', $l->permintaan_pegawai_id) }}" target="_blank">permintaan pegawai {{ $l->permintaan?->kode }}</a> yang disetujui Rektor{{ $l->exists ? '' : '; isian di bawah diambil dari formulirnya' }}.</div></div>
+            @endif
             <div class="col-md-6"><label class="form-label">Judul / posisi *</label><input name="judul" value="{{ old('judul', $l->judul) }}" class="form-control" required maxlength="150" placeholder="mis. Dosen Tetap Prodi Informatika"></div>
             <div class="col-md-2"><label class="form-label">Kategori *</label><select name="kategori" class="form-select" id="kategoriLowongan">@foreach (\App\Models\JalurSeleksi::KATEGORI as $k => $v)<option value="{{ $k }}" @selected(old('kategori', $l->kategori) === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-3"><label class="form-label">Unit / prodi</label><input name="unit" value="{{ old('unit', $l->unit) }}" class="form-control" maxlength="100"></div>

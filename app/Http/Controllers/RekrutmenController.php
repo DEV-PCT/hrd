@@ -10,6 +10,7 @@ use App\Models\Pejabat;
 use App\Models\Pelamar;
 use App\Models\PelamarBerkas;
 use App\Models\PelamarNilai;
+use App\Models\PermintaanPegawai;
 use App\Models\TahapSeleksi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -41,18 +42,35 @@ class RekrutmenController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $this->hrd();
-        return view('rekrutmen.lowongan-form', ['l' => new Lowongan(['kategori' => 'tendik', 'jumlah' => 1, 'status' => 'draf', 'berkas_wajib' => Lowongan::BERKAS_BAWAAN]),
-            'jalur' => JalurSeleksi::where('aktif', true)->get()]);
+        $l = new Lowongan(['kategori' => 'tendik', 'jumlah' => 1, 'status' => 'draf', 'berkas_wajib' => Lowongan::BERKAS_BAWAAN]);
+        // Dari permintaan pegawai yang sudah disetujui Rektor: isi otomatis dari formulirnya
+        if ($request->filled('permintaan') && \App\Support\Fitur::permintaan()) {
+            $r = PermintaanPegawai::where('status', 'Disetujui')->findOrFail($request->permintaan);
+            $kual = collect([
+                $r->pendidikan ? "Pendidikan: {$r->pendidikan}" : null,
+                $r->pengalaman ? "Pengalaman: {$r->pengalaman}" : null,
+                $r->usia() ? "Usia: {$r->usia()}" : null,
+                $r->jenis_kelamin ? "Jenis kelamin: {$r->jenis_kelamin}" : null,
+                $r->status_nikah ? "Status: {$r->status_nikah}" : null,
+                $r->kemampuan ? "Kemampuan lainnya: {$r->kemampuan}" : null,
+            ])->filter()->map(fn ($x) => "- $x")->implode("\n");
+            $l->fill(['judul' => $r->jabatan, 'kategori' => $r->kategori, 'unit' => $r->divisi, 'jumlah' => $r->jumlah,
+                'deskripsi' => $r->deskripsi, 'kualifikasi' => $kual, 'permintaan_pegawai_id' => $r->id]);
+        }
+        return view('rekrutmen.lowongan-form', ['l' => $l, 'jalur' => JalurSeleksi::where('aktif', true)->get()]);
     }
 
     public function store(Request $request)
     {
         $this->hrd();
         $data = $this->validasiLowongan($request);
-        $l = Lowongan::create($data + ['kode' => Lowongan::kodeBaru(), 'dibuat_oleh' => auth('pegawai')->user()?->name]);
+        $r = $request->filled('permintaan_pegawai_id') && \App\Support\Fitur::permintaan()
+            ? PermintaanPegawai::whereIn('status', ['Disetujui', 'Diproses'])->findOrFail($request->permintaan_pegawai_id) : null;
+        $l = Lowongan::create($data + ['kode' => Lowongan::kodeBaru(), 'dibuat_oleh' => auth('pegawai')->user()?->name, 'permintaan_pegawai_id' => $r?->id]);
+        $r?->update(['status' => 'Diproses']);
         if ($l->jalur) $l->salinTahap($l->jalur);
         return redirect()->route('rekrutmen.lowongan.edit', $l)->with('ok', 'Lowongan dibuat. Tahap seleksi disalin dari ' . ($l->jalur->nama ?? 'jalur') . ' dan bisa disesuaikan di bawah.');
     }

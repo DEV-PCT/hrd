@@ -37,6 +37,11 @@ class Lowongan extends Model
         return $this->hasMany(Pelamar::class);
     }
 
+    public function permintaan()
+    {
+        return $this->belongsTo(PermintaanPegawai::class, 'permintaan_pegawai_id');
+    }
+
     public function jalur()
     {
         return $this->belongsTo(JalurSeleksi::class, 'jalur_seleksi_id');

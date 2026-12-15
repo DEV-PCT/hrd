@@ -93,6 +93,17 @@ Route::middleware('auth')->group(function () {
         Route::post('{training}/verifikasi', 'verifikasi')->name('verifikasi');
         Route::get('{training}/berkas', 'berkas')->name('berkas');
     });
+    // Permintaan pegawai (Kaprodi/Koordinator → Rektor → HRD)
+    Route::prefix('permintaan-pegawai')->name('permintaan.')->controller(\App\Http\Controllers\PermintaanPegawaiController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('baru', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{permintaan}', 'show')->name('show');
+        Route::get('{permintaan}/ubah', 'edit')->name('edit');
+        Route::put('{permintaan}', 'update')->name('update');
+        Route::post('{permintaan}/batal', 'batal')->name('batal');
+        Route::post('{permintaan}/putuskan', 'putuskan')->name('putuskan');
+    });
     // Rekrutmen (HRD) & keputusan Rektor
     Route::prefix('rekrutmen')->name('rekrutmen.')->controller(\App\Http\Controllers\RekrutmenController::class)->group(function () {
         Route::get('/', 'index')->name('index');
