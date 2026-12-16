@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+// Perubahan jabatan pegawai. Saat ini: Promosi (SOP no. 8).
+class PerubahanJabatan extends Model
+{
+    protected $table = 'perubahan_jabatan';
+    protected $guarded = ['id'];
+    protected $casts = ['tes' => 'array', 'diputuskan_pada' => 'datetime', 'tgl_sk' => 'date', 'tmt' => 'date'];
+
+    const STATUS = [
+        'usulan' => ['Diperiksa HRD', 'warning'], 'dikembalikan' => ['Dikembalikan', 'secondary'], 'tes' => ['Tahap tes', 'primary'],
+        'menunggu_rektor' => ['Menunggu Rektor', 'info'], 'disetujui' => ['Disetujui, SK disiapkan', 'success'], 'sk_terbit' => ['SK terbit', 'success'],
+        'tidak_lulus' => ['Tidak lulus tes', 'danger'], 'ditolak' => ['Ditolak Rektor', 'danger'], 'dibatalkan' => ['Dibatalkan', 'secondary'],
+    ];
+    // Tes promosi menurut SOP; nilai 0–100, lulus bila rata-rata ≥ batas lulus
+    const TES = ['tertulis' => 'Tes tertulis', 'wawancara' => 'Wawancara', 'presentasi' => 'Presentasi', 'psikologi' => 'Tes psikologi'];
+
+    public function staff()
+    {
+        return $this->belongsTo(Staff::class);
+    }
+
+    public function rataTes(): ?float
+    {
+        $n = collect($this->tes ?? [])->filter(fn ($v) => is_numeric($v));
+        return $n->isEmpty() ? null : round($n->avg(), 1);
+    }
+
+    public static function batasLulus(): int
+    {
+        return (int) Pengaturan::nilai('promosi_batas_lulus', '70');
+    }
+
+    public static function nomorSk(): string
+    {
+        $romawi = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][now()->month];
+        $urut = static::whereYear('tgl_sk', now()->year)->whereNotNull('nomor_sk')->count() + 1;
+        return sprintf('%03d/SK-PROMOSI/ITB-PCT/%s/%d', $urut, $romawi, now()->year);
+    }
+
+    public static function kodeBaru(): string
+    {
+        return Str::lower(Str::random(24));
+    }
+}

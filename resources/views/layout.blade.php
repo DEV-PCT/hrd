@@ -165,6 +165,11 @@
     $spRektor = $spFitur && \App\Models\Pejabat::peranDari($akunSaya)->contains('rektor');
     $spBadge = !$spFitur ? 0 : ($admin ? \App\Models\SuratPeringatan::where('status', 'usulan')->count() : 0)
         + ($spRektor ? \App\Models\SuratPeringatan::where('status', 'menunggu_rektor')->count() : 0);
+    // Promosi: HRD → usulan baru + SK yang perlu diterbitkan; Rektor → menunggu persetujuan
+    $prFitur = \App\Support\Fitur::promosi();
+    $prBadge = !$prFitur ? 0 : ($admin ? \App\Models\PerubahanJabatan::whereIn('status', ['usulan', 'disetujui'])->count() : 0)
+        + ($spRektor ? \App\Models\PerubahanJabatan::where('status', 'menunggu_rektor')->count() : 0);
+    $prMenu = $prFitur && !$admin && ($spRektor || \App\Models\Staff::whereIn('atasan_id', $akunSaya)->exists());
     $spMenu = $spFitur && !$admin && ($spRektor || \App\Models\Staff::whereIn('atasan_id', $akunSaya)->exists());
     $trainingMenunggu = $rekrutmen && $admin ? \App\Models\RiwayatTraining::where('status', 'Menunggu')->count() : 0;
     $menu = array_filter([
@@ -201,10 +206,12 @@
         ]] : null,
         !$admin && \App\Support\Fitur::gaji() ? ['gaji.saya', 'gaji.saya', 'wallet2', 'Slip Gaji'] : null,
         $admin ? ['grup', 'grupKarier', 'Karier & Disiplin', 'signpost-2', null, [
+            ...($prFitur ? [['promosi.index', 'graph-up-arrow', 'Promosi Pegawai', 'aktif' => 'promosi.*', 'badge' => $prBadge]] : []),
             ...($spFitur ? [['peringatan.index', 'exclamation-octagon', 'Surat Peringatan', 'aktif' => 'peringatan.*', 'badge' => $spBadge]] : []),
-            ...collect(\App\Support\AlurSop::DATA)->except($spFitur ? ['peringatan'] : [])
+            ...collect(\App\Support\AlurSop::DATA)->except([...($spFitur ? ['peringatan'] : []), ...($prFitur ? ['promosi'] : [])])
                 ->map(fn ($a, $k) => ['alur.show', $a['ikon'], $a['judul'], 'aktif' => 'alur.show', 'param' => $k])->values()->all(),
-        ], 'badge' => $spBadge] : null,
+        ], 'badge' => $spBadge + $prBadge] : null,
+        $prMenu ? ['promosi.index', 'promosi.*', 'graph-up-arrow', 'Promosi Pegawai', 'badge' => $prBadge] : null,
         $spMenu ? ['peringatan.index', 'peringatan.*', 'exclamation-octagon', 'Surat Peringatan', 'badge' => $spBadge] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,
         $admin ? ['grup', 'grupPengaturan', 'Pengaturan', 'gear', 'pengaturan.index', \App\Support\Menu::pengaturan()] : null,

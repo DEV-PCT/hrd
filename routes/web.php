@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman publik tujuan QR tanda tangan (tanpa login). Dibatasi 30 permintaan/menit supaya kode tidak bisa ditebak beruntun.
 Route::get('validasi/{kode}', [PengajuanController::class, 'validasi'])->middleware('throttle:30,1')->name('validasi');
+Route::get('validasi-promosi/{kode}', [\App\Http\Controllers\PromosiController::class, 'validasi'])->middleware('throttle:30,1')->name('promosi.validasi');
 Route::get('validasi-sp/{kode}', [\App\Http\Controllers\SuratPeringatanController::class, 'validasi'])->middleware('throttle:30,1')->name('peringatan.validasi');
 
 // Karier publik: lowongan, lamaran online, cek status (tanpa login)
@@ -104,6 +105,21 @@ Route::middleware('auth')->group(function () {
         Route::put('{permintaan}', 'update')->name('update');
         Route::post('{permintaan}/batal', 'batal')->name('batal');
         Route::post('{permintaan}/putuskan', 'putuskan')->name('putuskan');
+    });
+    // Promosi pegawai (SOP no. 8)
+    Route::prefix('promosi')->name('promosi.')->controller(\App\Http\Controllers\PromosiController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('baru', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{promosi}', 'show')->name('show');
+        Route::get('{promosi}/ubah', 'edit')->name('edit');
+        Route::put('{promosi}', 'update')->name('update');
+        Route::post('{promosi}/periksa', 'periksa')->name('periksa');
+        Route::post('{promosi}/nilai', 'nilai')->name('nilai');
+        Route::post('{promosi}/putuskan', 'putuskan')->name('putuskan');
+        Route::post('{promosi}/terbitkan', 'terbitkan')->name('terbitkan');
+        Route::post('{promosi}/batal', 'batal')->name('batal');
+        Route::get('{promosi}/sk', 'sk')->name('sk');
     });
     // Surat teguran & peringatan (SP1–SP3)
     Route::prefix('surat-peringatan')->name('peringatan.')->controller(\App\Http\Controllers\SuratPeringatanController::class)->group(function () {

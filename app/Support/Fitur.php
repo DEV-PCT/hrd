@@ -47,4 +47,11 @@ class Fitur
         static $ada;
         return $ada ??= Schema::hasTable('surat_peringatan');
     }
+
+    // Promosi / perubahan jabatan (migrasi 2026_12_16_000001)
+    public static function promosi(): bool
+    {
+        static $ada;
+        return $ada ??= Schema::hasTable('perubahan_jabatan');
+    }
 }
