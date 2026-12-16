@@ -6,6 +6,7 @@ use App\Models\Pejabat;
 use App\Models\Pengaturan;
 use App\Models\PerubahanJabatan as PJ;
 use App\Models\Staff;
+use App\Support\Kabar;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -51,6 +52,8 @@ class PromosiController extends Controller
         $s = Staff::find($d['staff_id']);
         $pj = PJ::create($d + ['jenis' => 'promosi', 'nip' => $s->nip, 'jabatan_lama' => $s->level, 'divisi_lama' => $s->divisi, 'status' => 'usulan',
             'diusulkan_oleh' => $this->myStaffId(), 'nama_pengusul' => Staff::find($this->myStaffId())?->nama ?? auth('pegawai')->user()?->name]);
+        Kabar::hrd('📈 Usulan promosi baru: <b>' . e($s->nama) . '</b> → ' . e($pj->jabatan_baru) . "\nDiusulkan: " . e($pj->nama_pengusul),
+            route('promosi.show', $pj), "hrd-promosi-{$pj->id}-usulan");
         return redirect()->route('promosi.show', $pj)->with('ok', 'Usulan promosi dikirim ke HRD.');
     }
 
@@ -74,6 +77,7 @@ class PromosiController extends Controller
         abort_unless($this->bolehUbah($promosi), 403);
         $d = $this->aturanUsulan($request, collect([$promosi->staff]));
         $promosi->update($d + ['status' => 'usulan']);
+        Kabar::hrd('📈 Usulan promosi <b>' . e($promosi->staff?->nama) . '</b> sudah diperbaiki dan dikirim ulang.', route('promosi.show', $promosi), "hrd-promosi-{$promosi->id}-ulang-" . now()->timestamp);
         return redirect()->route('promosi.show', $promosi)->with('ok', 'Usulan diperbaiki dan dikirim ulang ke HRD.');
     }
 
@@ -85,6 +89,8 @@ class PromosiController extends Controller
         $d = $request->validate(['keputusan' => ['required', Rule::in(['tes', 'kembalikan'])], 'catatan' => ['nullable', 'required_if:keputusan,kembalikan', 'string', 'max:1000']],
             ['catatan.required_if' => 'Tulis alasan usulan dikembalikan.']);
         $promosi->update(['status' => $d['keputusan'] === 'tes' ? 'tes' : 'dikembalikan', 'catatan' => $d['catatan'] ?? null]);
+        $this->kabariPengusul($promosi, $d['keputusan'] === 'tes' ? '📋 Usulan promosi <b>' . e($promosi->staff?->nama) . '</b> lengkap; lanjut ke tahap tes.'
+            : '↩️ Usulan promosi <b>' . e($promosi->staff?->nama) . "</b> dikembalikan HRD.\nCatatan: " . e($d['catatan'] ?? '') . "\nSilakan perbaiki dan kirim ulang.");
         return back()->with('ok', $d['keputusan'] === 'tes' ? 'Usulan lengkap; lanjut ke tahap tes.' : 'Usulan dikembalikan ke pengusul.');
     }
 
@@ -97,6 +103,12 @@ class PromosiController extends Controller
         $d = $request->validate($aturan + ['rangkuman' => ['required', 'string', 'max:3000'], 'hasil' => ['required', Rule::in(['lulus', 'tidak_lulus'])]]);
         $promosi->update(['tes' => array_filter($d['tes'] ?? [], fn ($v) => $v !== null && $v !== ''), 'rangkuman' => $d['rangkuman'],
             'status' => $d['hasil'] === 'lulus' ? 'menunggu_rektor' : 'tidak_lulus']);
+        if ($d['hasil'] === 'lulus') {
+            Kabar::rektor('📈 Promosi <b>' . e($promosi->staff?->nama) . '</b> → ' . e($promosi->jabatan_baru) . " lulus tes (rata-rata {$promosi->rataTes()}) dan menunggu persetujuan Anda.",
+                route('promosi.show', $promosi), "hrd-promosi-{$promosi->id}-rektor");
+        } else {
+            $this->kabariPengusul($promosi, '❌ Pegawai <b>' . e($promosi->staff?->nama) . '</b> belum lulus tes promosi. Rangkuman ada di aplikasi HRD.');
+        }
         return back()->with('ok', $d['hasil'] === 'lulus' ? 'Hasil tes diteruskan ke Rektor.' : 'Dicatat tidak lulus; pengusul dapat melihat hasilnya.');
     }
 
@@ -108,6 +120,9 @@ class PromosiController extends Controller
         $promosi->update(['status' => $d['keputusan'] === 'setuju' ? 'disetujui' : 'ditolak',
             'catatan' => trim(($promosi->catatan ? $promosi->catatan . "\n" : '') . (($d['catatan'] ?? null) ? 'Rektor: ' . $d['catatan'] : '')) ?: null,
             'diputuskan_oleh' => auth('pegawai')->user()?->name, 'diputuskan_pada' => now()]);
+        $teks = $d['keputusan'] === 'setuju' ? '✅ Promosi <b>' . e($promosi->staff?->nama) . '</b> disetujui Rektor.' : '❌ Promosi <b>' . e($promosi->staff?->nama) . '</b> ditolak Rektor.';
+        Kabar::hrd($teks . ($d['keputusan'] === 'setuju' ? "\nSilakan terbitkan SK." : ''), route('promosi.show', $promosi), "hrd-promosi-{$promosi->id}-{$promosi->status}");
+        $this->kabariPengusul($promosi, $teks);
         return back()->with('ok', $d['keputusan'] === 'setuju' ? 'Promosi disetujui; HRD menerbitkan SK.' : 'Promosi ditolak.');
     }
 
@@ -117,8 +132,11 @@ class PromosiController extends Controller
         abort_unless($this->isAdmin(), 403);
         abort_unless($promosi->status === 'disetujui', 422, 'Promosi belum disetujui Rektor.');
         $d = $request->validate(['tmt' => ['required', 'date'], 'nomor_sk' => ['nullable', 'string', 'max:80', Rule::unique('perubahan_jabatan', 'nomor_sk')]]);
-        $promosi->update(['status' => 'sk_terbit', 'nomor_sk' => $d['nomor_sk'] ?: PJ::nomorSk(), 'tgl_sk' => today(), 'tmt' => $d['tmt'],
+        $promosi->update(['status' => 'sk_terbit', 'nomor_sk' => ($d['nomor_sk'] ?? null) ?: PJ::nomorSk(), 'tgl_sk' => today(), 'tmt' => $d['tmt'],
             'penandatangan' => Pengaturan::penandatangan()?->nama ?? $promosi->diputuskan_oleh, 'kode_validasi' => PJ::kodeBaru()]);
+        Kabar::pegawai([$promosi->staff_id], '🎉 Selamat! Anda dipromosikan menjadi <b>' . e($promosi->jabatan_baru) . "</b>\nSK: {$promosi->nomor_sk}\nTMT: " . $promosi->tmt->translatedFormat('d F Y'),
+            route('promosi.show', $promosi), "hrd-promosi-{$promosi->id}-sk");
+        $this->kabariPengusul($promosi, '🎉 SK promosi <b>' . e($promosi->staff?->nama) . "</b> sudah terbit.\nNomor: {$promosi->nomor_sk}");
         return back()->with('ok', "SK promosi {$promosi->nomor_sk} terbit.");
     }
 
@@ -150,6 +168,13 @@ class PromosiController extends Controller
             'jabatan_baru' => ['required', 'string', 'max:150'], 'divisi_baru' => ['nullable', 'string', 'max:150'],
             'alasan' => ['required', 'string', 'max:5000'], 'nilai_kinerja' => ['nullable', 'string', 'max:100'], 'lampiran' => ['nullable', 'url', 'max:500'],
         ], [], ['staff_id' => 'pegawai', 'alasan' => 'alasan / rekomendasi atasan']);
+    }
+
+    private function kabariPengusul(PJ $pj, string $pesan): void
+    {
+        if ($pj->diusulkan_oleh && $pj->diusulkan_oleh !== $this->myStaffId()) {
+            Kabar::pegawai([$pj->diusulkan_oleh], $pesan, route('promosi.show', $pj), "hrd-promosi-{$pj->id}-{$pj->status}-pengusul");
+        }
     }
 
     private function rektor(): bool

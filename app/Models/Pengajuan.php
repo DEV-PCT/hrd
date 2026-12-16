@@ -161,7 +161,7 @@ class Pengajuan extends Model
 
     // Satu username per pegawai (supaya tidak dapat pesan ganda): akun HRD yang terakhir login, kalau belum pernah login
     // username data pegawai yang ditunjuk itu sendiri (mis. pejabat Warek II = tata_2), terakhir staff utama ber-NIP sama
-    private static function usernamePegawai($staffIds)
+    public static function usernamePegawai($staffIds)
     {
         return Staff::whereIn('id', $staffIds)->get()->map(function ($s) {
             $ids = $s->nip ? Staff::where('nip', $s->nip)->pluck('id') : collect([$s->id]);

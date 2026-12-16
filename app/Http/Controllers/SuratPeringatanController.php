@@ -6,6 +6,7 @@ use App\Models\Pejabat;
 use App\Models\Pengaturan;
 use App\Models\Staff;
 use App\Models\SuratPeringatan as SP;
+use App\Support\Kabar;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -55,6 +56,8 @@ class SuratPeringatanController extends Controller
         $s = Staff::find($d['staff_id']);
         $sp = SP::create($d + ['nip' => $s->nip, 'jenis' => SP::saranJenis(Staff::akunSatuOrang($s->id)), 'status' => 'usulan',
             'diusulkan_oleh' => $this->myStaffId(), 'nama_pengusul' => Staff::find($this->myStaffId())?->nama ?? auth('pegawai')->user()?->name]);
+        Kabar::hrd("⚠️ Usulan teguran/SP baru untuk <b>" . e($s->nama) . "</b>\nPelanggaran: " . e($sp->pelanggaran) . "\nDiusulkan: " . e($sp->nama_pengusul),
+            route('peringatan.show', $sp), "hrd-sp-{$sp->id}-usulan");
         return redirect()->route('peringatan.show', $sp)->with('ok', 'Usulan dikirim ke HRD untuk diperiksa.');
     }
 
@@ -81,11 +84,14 @@ class SuratPeringatanController extends Controller
         ]);
         if ($d['keputusan'] === 'tolak') {
             $peringatan->update(['status' => 'ditolak', 'catatan' => $d['catatan'] ?? null, 'diputuskan_oleh' => auth('pegawai')->user()?->name, 'diputuskan_pada' => now()]);
+            $this->kabariPengusul($peringatan, '❌ Usulan teguran/SP untuk <b>' . e($peringatan->staff?->nama) . '</b> ditolak HRD.');
             return back()->with('ok', 'Usulan ditolak.');
         }
         $peringatan->fill(['jenis' => $d['jenis'], 'catatan' => $d['catatan'] ?? null, 'berlaku_sampai' => today()->addMonths((int) $d['masa'])]);
         if (in_array($d['jenis'], SP::BUTUH_REKTOR, true)) {
             $peringatan->update(['status' => 'menunggu_rektor']);
+            Kabar::rektor('📝 ' . SP::JENIS[$peringatan->jenis] . ' untuk <b>' . e($peringatan->staff?->nama) . "</b> menunggu persetujuan Anda.\nPelanggaran: " . e($peringatan->pelanggaran),
+                route('peringatan.show', $peringatan), "hrd-sp-{$peringatan->id}-rektor");
             return back()->with('ok', SP::SINGKAT[$d['jenis']] . ' diteruskan ke Rektor untuk disetujui.');
         }
         $saya = Staff::find($this->myStaffId());
@@ -101,6 +107,8 @@ class SuratPeringatanController extends Controller
         if ($d['keputusan'] === 'tolak') {
             $peringatan->update(['status' => 'ditolak', 'catatan' => trim($peringatan->catatan . "\nRektor: " . ($d['catatan'] ?? 'ditolak')),
                 'diputuskan_oleh' => auth('pegawai')->user()?->name, 'diputuskan_pada' => now()]);
+            Kabar::hrd('❌ ' . SP::JENIS[$peringatan->jenis] . ' untuk <b>' . e($peringatan->staff?->nama) . '</b> ditolak Rektor.', route('peringatan.show', $peringatan), "hrd-sp-{$peringatan->id}-tolak");
+            $this->kabariPengusul($peringatan, '❌ ' . SP::JENIS[$peringatan->jenis] . ' untuk <b>' . e($peringatan->staff?->nama) . '</b> ditolak Rektor.');
             return back()->with('ok', 'Surat ditolak.');
         }
         $saya = Staff::find($this->myStaffId());
@@ -146,6 +154,17 @@ class SuratPeringatanController extends Controller
         $sp->fill(['status' => 'terbit', 'nomor' => SP::nomorBaru($sp->jenis), 'tanggal' => today(), 'berlaku_sampai' => today()->addMonths($masa),
             'penandatangan' => $nama, 'jabatan_penandatangan' => $jabatan, 'kode_validasi' => SP::kodeBaru(),
             'diputuskan_oleh' => auth('pegawai')->user()?->name, 'diputuskan_pada' => now()])->save();
+        // Pegawai menerima surat di akunnya; pengusul diberi tahu surat sudah terbit
+        Kabar::pegawai([$sp->staff_id], '⚠️ Anda menerima <b>' . SP::JENIS[$sp->jenis] . "</b>\nNomor: {$sp->nomor}\nMohon dibaca dan dikonfirmasi di aplikasi HRD.",
+            route('peringatan.show', $sp), "hrd-sp-{$sp->id}-terbit");
+        $this->kabariPengusul($sp, '✅ ' . SP::JENIS[$sp->jenis] . ' untuk <b>' . e($sp->staff?->nama) . "</b> sudah terbit.\nNomor: {$sp->nomor}");
+    }
+
+    private function kabariPengusul(SP $sp, string $pesan): void
+    {
+        if ($sp->diusulkan_oleh && $sp->diusulkan_oleh !== $this->myStaffId()) {
+            Kabar::pegawai([$sp->diusulkan_oleh], $pesan, route('peringatan.show', $sp), "hrd-sp-{$sp->id}-{$sp->status}-pengusul");
+        }
     }
 
     private function rektor(): bool
