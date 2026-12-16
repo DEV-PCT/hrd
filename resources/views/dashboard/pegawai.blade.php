@@ -87,23 +87,39 @@
 
 <div class="row g-3">
     <div class="col-lg-6">
-        @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => true])
+        @include('_jatah-cuti', ['jatah' => $jatah, 'ajukan' => true, 'riwayat' => $cutiSaya])
     </div>
     <div class="col-lg-6">
+        @php($SPx = \App\Models\SuratPeringatan::class)
+        @php($PJx = \App\Models\PerubahanJabatan::class)
         <div class="card h-100">
-            <div class="card-header d-flex justify-content-between"><span>Cuti Saya</span><a href="{{ route('pengajuan.index') }}" class="small text-decoration-none">Semua</a></div>
+            <div class="card-header"><i class="bi bi-person-badge me-1"></i>Info Kepegawaian</div>
             <div class="list-group list-group-flush">
-                @forelse ($cutiSaya as $c)
-                    <a href="{{ route('pengajuan.show', $c) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                        <div>
-                            <div>{{ $c->jenisCuti->nama }} <small class="text-muted">· {{ $c->hari }} hari</small></div>
-                            <small class="text-muted">{{ $c->teksTanggal('d M Y') }}</small>
-                        </div>
-                        <span class="badge text-bg-{{ \App\Models\Pengajuan::warna($c->status) }}">{{ $c->status }}</span>
+                @forelse ($spSaya as $sp)
+                    <a href="{{ route('peringatan.show', $sp) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2">
+                        <div><div><i class="bi bi-exclamation-octagon text-danger me-1"></i>{{ $SPx::JENIS[$sp->jenis] }}</div>
+                            <small class="text-muted">{{ $sp->tanggal->translatedFormat('d M Y') }} · berlaku s.d. {{ $sp->berlaku_sampai?->translatedFormat('d M Y') ?? '-' }}</small></div>
+                        <span class="badge text-bg-{{ $sp->dibaca_pada ? 'warning' : 'danger' }}">{{ $sp->dibaca_pada ? 'Berlaku' : 'Belum dibaca' }}</span>
                     </a>
                 @empty
-                    <div class="list-group-item text-muted small">Belum ada pengajuan cuti.</div>
+                    <div class="list-group-item small"><i class="bi bi-shield-check text-success me-1"></i>Tidak ada surat teguran / peringatan yang berlaku.</div>
                 @endforelse
+                @foreach ($jabatanSaya as $pj)
+                    @php($rute = ($pj->jenis === 'berhenti' ? 'pemberhentian' : $pj->jenis) . ($pj->status === 'sk_terbit' && $pj->jenis !== 'berhenti' ? '.sk' : '.show'))
+                    <a href="{{ route($rute, $pj) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2" @if (str_ends_with($rute, '.sk')) target="_blank" @endif>
+                        <div><div><i class="bi bi-{{ ['promosi' => 'graph-up-arrow text-success', 'mutasi' => 'arrow-left-right text-primary', 'demosi' => 'graph-down-arrow text-danger', 'berhenti' => 'box-arrow-right text-secondary'][$pj->jenis] ?? 'briefcase' }} me-1"></i>
+                            {{ $pj->jenis === 'berhenti' ? 'Pengunduran diri' : $PJx::JENIS[$pj->jenis] . ' → ' . $pj->jabatan_baru }}</div>
+                            <small class="text-muted">{{ $pj->nomor_sk ?: 'diajukan ' . $pj->created_at->translatedFormat('d M Y') }}{{ $pj->tmt ? ' · TMT ' . $pj->tmt->translatedFormat('d M Y') : '' }}</small></div>
+                        <span class="badge text-bg-{{ $pj->statusLabel()[1] }}">{{ $pj->status === 'sk_terbit' ? 'SK terbit' : $pj->statusLabel()[0] }}</span>
+                    </a>
+                @endforeach
+                @if ($staff)
+                    <div class="list-group-item small text-muted">
+                        <i class="bi bi-diagram-3 me-1"></i>{{ $staff->level ?: '-' }} · {{ $staff->divisi ?: '-' }}
+                        @if ($staff->atasan)<br><i class="bi bi-person me-1"></i>Atasan: {{ $staff->atasan->nama }}@endif
+                        @if ($staff->mulai_kerja)<br><i class="bi bi-clock-history me-1"></i>Masa kerja {{ $staff->mulai_kerja->diff(today())->format('%y tahun %m bulan') }}@endif
+                    </div>
+                @endif
             </div>
         </div>
     </div>

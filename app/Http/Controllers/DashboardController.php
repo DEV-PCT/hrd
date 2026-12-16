@@ -102,7 +102,13 @@ class DashboardController extends Controller
             'akun' => $akun,
             'staff' => $staff,
             'jatah' => $me ? JenisCuti::rekap($this->myStaffIds()->all()) : collect(),
-            'cutiSaya' => Pengajuan::cuti()->with('jenisCuti')->whereIn('staff_id', $this->myStaffIds())->latest()->limit(5)->get(),
+            // Riwayat cuti tahun ini per jenis: tampil saat donat jatah diklik
+            'cutiSaya' => Pengajuan::cuti()->with('jenisCuti')->whereIn('staff_id', $this->myStaffIds())->whereYear('tgl_mulai', now()->year)
+                ->latest('tgl_mulai')->get()->groupBy('jenis_cuti_id'),
+            // Info kepegawaian: riwayat jabatan (promosi/mutasi/demosi) & pengunduran diri
+            'jabatanSaya' => \App\Support\Fitur::promosi() ? \App\Models\PerubahanJabatan::whereIn('staff_id', $this->myStaffIds())
+                ->where(fn ($q) => $q->whereIn('status', ['sk_terbit', 'selesai'])->orWhere('jenis', 'berhenti')->whereNotIn('status', ['dibatalkan']))
+                ->latest('id')->limit(5)->get() : collect(),
             'pengajuanBawahan' => Pengajuan::tugas($this->myStaffIds(), false)->count(),
             'jenisCuti' => JenisPengajuan::where('kode', 'cuti')->value('id'),
             'jumlahBawahan' => $bawahan->count(),
