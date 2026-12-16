@@ -12,7 +12,7 @@ class Controller extends BaseController
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
     // Surat resmi (SK, SP, SPK) diunduh sebagai PDF A4; gambar asset() diganti path lokal agar terbaca DomPDF
-    protected function pdf(string $view, array $data, string $nama)
+    protected function unduhPdf(string $view, array $data, string $nama)
     {
         $html = view($view, $data + ['pdf' => true])->render();
         $html = str_replace(rtrim(asset('/'), '/') . '/', str_replace('\\', '/', public_path()) . '/', $html);

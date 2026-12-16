@@ -161,7 +161,7 @@ class MutasiController extends Controller
         $this->bolehLihat($mutasi);
         abort_unless($mutasi->status === 'sk_terbit', 404);
         $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('promosi.validasi', $mutasi->kode_validasi))->size(240)->margin(0)->build()->getString());
-        return $this->pdf('mutasi.sk', ['pj' => $mutasi->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'SK-Mutasi-' . $mutasi->staff?->nama);
+        return $this->unduhPdf('mutasi.sk', ['pj' => $mutasi->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'SK-Mutasi-' . $mutasi->staff?->nama);
     }
 
     private function aturanUsulan(Request $request, $pilihan): array

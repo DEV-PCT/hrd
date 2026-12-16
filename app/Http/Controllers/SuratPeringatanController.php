@@ -140,7 +140,7 @@ class SuratPeringatanController extends Controller
         $this->bolehLihat($peringatan);
         abort_unless($peringatan->status === 'terbit', 404);
         $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('peringatan.validasi', $peringatan->kode_validasi))->size(240)->margin(0)->build()->getString());
-        return $this->pdf('peringatan.cetak', ['sp' => $peringatan->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'Surat-Peringatan-' . $peringatan->staff?->nama);
+        return $this->unduhPdf('peringatan.cetak', ['sp' => $peringatan->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'Surat-Peringatan-' . $peringatan->staff?->nama);
     }
 
     // Halaman publik tujuan QR: hanya ringkasan
@@ -188,6 +188,7 @@ class SuratPeringatanController extends Controller
     {
         $mine = $this->myStaffIds();
         abort_unless($this->isAdmin() || $this->rektor() || $mine->contains($sp->diusulkan_oleh)
-            || Staff::akunSatuOrang($sp->staff_id)->intersect($mine)->isNotEmpty() || $this->bawahanIds()->contains($sp->staff_id), 403);
+            // pegawai yang bersangkutan baru melihat suratnya setelah terbit
+            || (Staff::akunSatuOrang($sp->staff_id)->intersect($mine)->isNotEmpty() && $sp->status === 'terbit') || $this->bawahanIds()->contains($sp->staff_id), 403);
     }
 }

@@ -104,13 +104,13 @@ class PenerimaanController extends Controller
 
     public function spk(PenerimaanPegawai $penerimaan)
     {
-        return $this->pdf('penerimaan.spk', ['p' => $penerimaan->load('pelamar.lowongan')], 'SPK-' . $penerimaan->pelamar?->nama);
+        return $this->unduhPdf('penerimaan.spk', ['p' => $penerimaan->load('pelamar.lowongan')], 'SPK-' . $penerimaan->pelamar?->nama);
     }
 
     public function sk(PenerimaanPegawai $penerimaan)
     {
         abort_unless($penerimaan->load('pelamar.lowongan')->dosen(), 404);
-        return $this->pdf('penerimaan.sk', ['p' => $penerimaan], 'SK-Pengangkatan-' . $penerimaan->pelamar?->nama);
+        return $this->unduhPdf('penerimaan.sk', ['p' => $penerimaan], 'SK-Pengangkatan-' . $penerimaan->pelamar?->nama);
     }
 
     private function bawaan(Pelamar $pl): array

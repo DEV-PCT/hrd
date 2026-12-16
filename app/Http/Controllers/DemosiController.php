@@ -161,7 +161,7 @@ class DemosiController extends Controller
         $this->bolehLihat($demosi);
         abort_unless($demosi->status === 'sk_terbit', 404);
         $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('promosi.validasi', $demosi->kode_validasi))->size(240)->margin(0)->build()->getString());
-        return $this->pdf('demosi.sk', ['pj' => $demosi->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'SK-Demosi-' . $demosi->staff?->nama);
+        return $this->unduhPdf('demosi.sk', ['pj' => $demosi->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'SK-Demosi-' . $demosi->staff?->nama);
     }
 
     private function aturanUsulan(Request $request, $pilihan): array
