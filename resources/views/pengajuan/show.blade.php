@@ -36,7 +36,7 @@
                 <tr><th>Diajukan</th><td>{{ $p->created_at->translatedFormat('d F Y H:i') }}</td></tr>
                 @if ($p->jenis_cuti_id)
                     <tr><th>Jenis Cuti</th><td>{{ $p->jenisCuti->nama }}</td></tr>
-                    <tr><th>Tanggal</th><td>{{ $p->tgl_mulai->translatedFormat('d M Y') }} – {{ $p->tgl_selesai->translatedFormat('d M Y') }} <span class="text-muted">({{ $p->hari }} hari)</span></td></tr>
+                    <tr><th>Tanggal</th><td>{{ $p->teksTanggal('d M Y') }} <span class="text-muted">({{ $p->hari }} hari)</span></td></tr>
                 @endif
                 @foreach ($p->jenis->isian as $f)
                     @php($v = $p->data[$f['key']] ?? null)
@@ -126,8 +126,10 @@
                     {{-- SOP: jadwal ulang bila kebutuhan institusi; HRD boleh mengoreksi lama cuti --}}
                     <details class="mb-2 small"><summary class="text-primary">Jadwal ulang / koreksi lama cuti</summary>
                         <div class="row g-2 mt-1">
+                            @unless ($p->tanggalCuti())
                             <div class="col-6"><label class="form-label small mb-0">Mulai</label><input type="date" name="tgl_mulai" value="{{ $p->tgl_mulai->toDateString() }}" class="form-control form-control-sm"></div>
                             <div class="col-6"><label class="form-label small mb-0">Selesai</label><input type="date" name="tgl_selesai" value="{{ $p->tgl_selesai->toDateString() }}" class="form-control form-control-sm"></div>
+                            @endunless
                             @if ($tahap === 'hrd')
                                 <div class="col-6"><label class="form-label small mb-0">Lama (hari)</label><input type="number" min="1" name="lama" value="{{ $p->hari }}" class="form-control form-control-sm"></div>
                             @endif

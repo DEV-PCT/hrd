@@ -18,7 +18,7 @@
                 @forelse ($cutiMenunggu as $c)
                     <a href="{{ route('pengajuan.show', $c) }}" class="list-group-item list-group-item-action">
                         <div class="d-flex justify-content-between"><strong class="text-truncate">{{ $c->staff->nama ?? '-' }}</strong><small class="text-muted text-nowrap ms-2">{{ $c->hari }} hari</small></div>
-                        <small class="text-muted">{{ $c->jenisCuti->nama }} · {{ $c->tgl_mulai->translatedFormat('d M') }} – {{ $c->tgl_selesai->translatedFormat('d M Y') }} · {{ $c->status }}</small>
+                        <small class="text-muted">{{ $c->jenisCuti->nama }} · {{ $c->teksTanggal('d M Y') }} · {{ $c->status }}</small>
                     </a>
                 @empty
                     <div class="list-group-item text-muted small"><i class="bi bi-check-circle text-success me-1"></i>Tidak ada cuti yang menunggu.</div>

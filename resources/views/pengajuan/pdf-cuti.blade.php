@@ -50,8 +50,8 @@
 </table>
 
 <table class="data" style="width:100%;margin-top:22px">
-    <tr><td style="width:13%">Nama</td><td style="width:37%">: {{ $p->staff->nama ?? '-' }}</td><td style="width:22%">Cuti mulai tanggal</td><td>: {{ $tgl($p->tgl_mulai) }}</td></tr>
-    <tr><td>Jabatan</td><td>: {{ $p->staff->level ?? '-' }}</td><td>Sampai tanggal</td><td>: {{ $tgl($p->tgl_selesai) }}</td></tr>
+    <tr><td style="width:13%">Nama</td><td style="width:37%">: {{ $p->staff->nama ?? '-' }}</td><td style="width:22%">{{ $p->tanggalCuti() ? 'Tanggal cuti' : 'Cuti mulai tanggal' }}</td><td>: {{ $p->tanggalCuti() ? $p->teksTanggal() : $tgl($p->tgl_mulai) }}</td></tr>
+    <tr><td>Jabatan</td><td>: {{ $p->staff->level ?? '-' }}</td><td>{{ $p->tanggalCuti() ? '' : 'Sampai tanggal' }}</td><td>{{ $p->tanggalCuti() ? '' : ': ' . $tgl($p->tgl_selesai) }}</td></tr>
     <tr><td>Divisi</td><td>: {{ $p->staff->divisi ?? '-' }}</td><td>Total hari</td><td>: {{ $p->hari }} Hari</td></tr>
     <tr><td></td><td></td><td>Tanggal di ajukan</td><td>: {{ $tgl($p->created_at) }}</td></tr>
 </table>
@@ -109,8 +109,12 @@
     <p style="text-align:justify;margin:0">Berdasarkan rencana cuti {{ strtolower($kategori) }} dan telah mendapat persetujuan dari atasannya, maka kepada yang bersangkutan
         diberikan cuti {{ strtolower($kategori) }} selama {{ $terbilang($p->hari) }} hari.</p>
     <table class="data">
+        @if ($p->tanggalCuti())
+        <tr><td class="l">Tanggal cuti</td><td>: {{ $p->teksTanggal() }}</td></tr>
+        @else
         <tr><td class="l">Mulai cuti tanggal</td><td>: {{ $tgl($p->tgl_mulai) }}</td></tr>
         <tr><td class="l">Berakhir cuti tanggal</td><td>: {{ $tgl($p->tgl_selesai) }}</td></tr>
+        @endif
         <tr><td class="l">Bekerja kembali tanggal</td><td>: {{ $tgl($kembali) }}</td></tr>
     </table>
     <br>

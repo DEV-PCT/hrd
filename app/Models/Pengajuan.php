@@ -93,6 +93,26 @@ class Pengajuan extends Model
         return $q->whereNotNull('jenis_cuti_id');
     }
 
+    // Cuti dengan tanggal tidak berurutan: daftar tanggal disimpan di data['tanggal_cuti'] (tgl_mulai/selesai = tanggal pertama/terakhir)
+    public function tanggalCuti(): ?\Illuminate\Support\Collection
+    {
+        $t = $this->data['tanggal_cuti'] ?? null;
+        return $t ? collect($t)->map(fn ($d) => \Illuminate\Support\Carbon::parse($d))->sort()->values() : null;
+    }
+
+    // "2, 5 dan 9 Desember 2026" untuk tanggal terpisah, atau "30 Desember 2026 – 31 Desember 2026" untuk rentang
+    public function teksTanggal(string $format = 'd F Y'): string
+    {
+        if (!$this->tgl_mulai) {
+            return '-';
+        }
+        if (!$t = $this->tanggalCuti()) {
+            return $this->tgl_mulai->translatedFormat($format) . ' – ' . $this->tgl_selesai->translatedFormat($format);
+        }
+        $teks = $t->groupBy(fn ($d) => $d->format('Y-m'))->map(fn ($g) => $g->map(fn ($d) => $d->format('j'))->join(', ', ' dan ') . ' ' . $g[0]->translatedFormat('F Y'))->values();
+        return $teks->join('; ');
+    }
+
     public function getHariAttribute(): ?int
     {
         return $this->tgl_mulai ? ($this->lama ?? $this->tgl_mulai->diffInDays($this->tgl_selesai) + 1) : null;
@@ -174,7 +194,7 @@ class Pengajuan extends Model
     public function kabari(): void
     {
         $tautan = fn ($teks) => ['teks' => $teks, 'url' => route('pengajuan.show', $this)];
-        $judul = e($this->jenis->nama ?? 'Pengajuan') . ($this->jenis_cuti_id ? ' (' . e($this->jenisCuti->nama ?? '') . ', ' . $this->tgl_mulai->format('d/m/Y') . ' – ' . $this->tgl_selesai->format('d/m/Y') . ", {$this->hari} hari)" : '');
+        $judul = e($this->jenis->nama ?? 'Pengajuan') . ($this->jenis_cuti_id ? ' (' . e($this->jenisCuti->nama ?? '') . ', ' . $this->teksTanggal('d M Y') . ", {$this->hari} hari)" : '');
         if ($this->selesai()) {
             $catatan = collect($this->riwayat)->last()['catatan'] ?? null;
             $log[] = $this->kirimNotif('Pengaju', self::usernamePegawai([$this->staff_id]),
@@ -185,7 +205,7 @@ class Pengajuan extends Model
             if ($nip && ($pengganti = Staff::utama($nip))) {
                 $log[] = $this->kirimNotif('Pengganti', self::usernamePegawai([$pengganti->id]),
                     "🤝 Anda ditunjuk sebagai <b>pegawai pengganti</b> selama " . e($this->jenisCuti->nama ?? 'cuti') . " <b>" . e($this->staff->nama ?? '') . "</b>"
-                    . " (" . e($this->staff->divisi ?? '') . "), {$this->tgl_mulai->format('d/m/Y')} – {$this->tgl_selesai->format('d/m/Y')}."
+                    . " (" . e($this->staff->divisi ?? '') . "), " . $this->teksTanggal('d M Y') . "."
                     . ($this->staff?->no_hp ? "\nKontak: " . e($this->staff->no_hp) : ''), null, "hrd-pengajuan-{$this->id}-pengganti");
             }
         } else {
@@ -209,7 +229,7 @@ class Pengajuan extends Model
 
     public function ingatkan(): array
     {
-        $judul = e($this->jenis->nama ?? 'Pengajuan') . ($this->jenis_cuti_id ? ' (' . e($this->jenisCuti->nama ?? '') . ', ' . $this->tgl_mulai->format('d/m/Y') . ' – ' . $this->tgl_selesai->format('d/m/Y') . ')' : '');
+        $judul = e($this->jenis->nama ?? 'Pengajuan') . ($this->jenis_cuti_id ? ' (' . e($this->jenisCuti->nama ?? '') . ', ' . $this->teksTanggal('d M Y') . ')' : '');
         $hari = $this->updated_at->diffInDays() ?: null;
         $log = $this->kirimNotif(JenisPengajuan::TAHAP[$this->tahapSekarang()] ?? $this->tahapSekarang(), $this->penerimaTahap(),
             "⏰ <b>Pengingat</b> dari " . e($this->namaPengaju()) . ": {$judul} masih menunggu persetujuan Anda" . ($hari ? " sejak {$hari} hari lalu" : '') . '.',

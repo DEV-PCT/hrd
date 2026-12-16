@@ -63,11 +63,46 @@
                         @endforeach
                     </select>
                     @error('jenis_cuti_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                <div class="col-md-6"><label class="form-label">Mulai *</label>
-                    <input type="date" name="tgl_mulai" value="{{ old('tgl_mulai') }}" class="form-control @error('tgl_mulai') is-invalid @enderror" required></div>
-                <div class="col-md-6"><label class="form-label">Selesai *</label>
+                <div class="col-12"><div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" name="tidak_berurutan" value="1" id="tidakBerurutan" @checked(old('tidak_berurutan'))>
+                    <label class="form-check-label" for="tidakBerurutan">Tanggal tidak berurutan (mis. 2, 5, dan 9)</label></div></div>
+                <div class="col-md-6 cuti-rentang"><label class="form-label">Mulai *</label>
+                    <input type="date" name="tgl_mulai" value="{{ old('tgl_mulai') }}" class="form-control @error('tgl_mulai') is-invalid @enderror" required>
+                    @error('tgl_mulai')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-6 cuti-rentang"><label class="form-label">Selesai *</label>
                     <input type="date" name="tgl_selesai" value="{{ old('tgl_selesai') }}" class="form-control @error('tgl_selesai') is-invalid @enderror" required>
                     @error('tgl_selesai')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-12 cuti-pilih" hidden><label class="form-label">Tanggal cuti *</label>
+                    <div class="d-flex flex-wrap gap-2 align-items-center" id="daftarTanggal">
+                        @foreach (old('tanggal_cuti', ['']) as $t)
+                            <div class="input-group input-group-sm" style="width:190px"><input type="date" name="tanggal_cuti[]" value="{{ $t }}" class="form-control">
+                                <button type="button" class="btn btn-outline-secondary hapus-tgl" title="Hapus">&times;</button></div>
+                        @endforeach
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="tambahTgl"><i class="bi bi-plus-lg me-1"></i>Tambah tanggal</button>
+                    </div>
+                    @error('tanggal_cuti')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                    @error('tanggal_cuti.*')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                    <div class="form-text">Lama cuti = jumlah tanggal yang dipilih. Akhir pekan dan hari libur tidak boleh dipilih.</div></div>
+                <script>
+                (() => {
+                    const sw = document.getElementById('tidakBerurutan'), daftar = document.getElementById('daftarTanggal'), tambah = document.getElementById('tambahTgl');
+                    const atur = () => {
+                        const pilih = sw.checked;
+                        document.querySelectorAll('.cuti-rentang').forEach(el => { el.hidden = pilih; el.querySelector('input').required = !pilih; el.querySelector('input').disabled = pilih; });
+                        document.querySelectorAll('.cuti-pilih').forEach(el => { el.hidden = !pilih; el.querySelectorAll('input').forEach(i => { i.disabled = !pilih; i.required = pilih; }); });
+                    };
+                    sw.addEventListener('change', atur);
+                    tambah.addEventListener('click', () => {
+                        const baris = daftar.querySelector('.input-group').cloneNode(true);
+                        baris.querySelector('input').value = ''; daftar.insertBefore(baris, tambah); baris.querySelector('input').focus();
+                    });
+                    daftar.addEventListener('click', e => {
+                        if (!e.target.classList.contains('hapus-tgl')) return;
+                        if (daftar.querySelectorAll('.input-group').length > 1) e.target.closest('.input-group').remove(); else e.target.previousElementSibling.value = '';
+                    });
+                    atur();
+                })();
+                </script>
             @endif
             @foreach ($jenis->isian as $f)
                 @php($nama = "isian[{$f['key']}]")

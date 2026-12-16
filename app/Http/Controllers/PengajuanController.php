@@ -100,6 +100,10 @@ class PengajuanController extends Controller
             };
         }
 
+        if (!empty($cuti['_tanggal'])) {
+            $data['tanggal_cuti'] = $cuti['_tanggal'];
+        }
+        unset($cuti['_tanggal']);
         $anonim = $jenis->boleh_anonim && $r->boolean('anonim');
         $p = Pengajuan::create($cuti + [
             'jenis_pengajuan_id' => $jenis->id, 'staff_id' => $staff->id, 'anonim' => $anonim,
@@ -114,9 +118,20 @@ class PengajuanController extends Controller
     {
         $d = $r->validate([
             'jenis_cuti_id' => ['required', Rule::exists('jenis_cuti', 'id')->where('aktif', true)],
-            'tgl_mulai' => 'required|date',
-            'tgl_selesai' => 'required|date|after_or_equal:tgl_mulai',
+            'tgl_mulai' => 'required_unless:tidak_berurutan,1|nullable|date',
+            'tgl_selesai' => 'required_unless:tidak_berurutan,1|nullable|date|after_or_equal:tgl_mulai',
         ], [], ['jenis_cuti_id' => 'jenis cuti', 'tgl_mulai' => 'tanggal mulai', 'tgl_selesai' => 'tanggal selesai']);
+
+        // Tanggal tidak berurutan: daftar tanggal → tgl_mulai/selesai = pertama/terakhir, lama = jumlah tanggal efektif
+        $pilih = null;
+        if ($r->boolean('tidak_berurutan')) {
+            $r->validate(['tanggal_cuti' => 'required|array|min:1|max:30', 'tanggal_cuti.*' => 'required|date'], ['tanggal_cuti.required' => 'Pilih minimal satu tanggal cuti.'], ['tanggal_cuti.*' => 'tanggal cuti']);
+            $pilih = collect($r->input('tanggal_cuti'))->map(fn ($t) => Carbon::parse($t)->toDateString())->unique()->sort()->values();
+            if ($pilih->map(fn ($t) => substr($t, 0, 4))->unique()->count() > 1) {
+                throw ValidationException::withMessages(['tanggal_cuti' => 'Tanggal cuti dalam satu pengajuan harus di tahun yang sama.']);
+            }
+            [$d['tgl_mulai'], $d['tgl_selesai']] = [$pilih->first(), $pilih->last()];
+        }
 
         $tahun = Carbon::parse($d['tgl_mulai'])->year;
         $jatah = JenisCuti::rekap($this->myStaffIds()->all(), $tahun)[$d['jenis_cuti_id']] ?? null;
@@ -139,7 +154,14 @@ class PengajuanController extends Controller
                 throw ValidationException::withMessages(['tgl_mulai' => 'Cuti tahunan tidak dapat digabung dengan libur Idul Fitri.']);
             }
         }
-        $hari = $d['lama'] = $jatah->jenis->lama($d['tgl_mulai'], $d['tgl_selesai']);
+        if ($pilih) {
+            $libur = $jatah->jenis->hari_kalender ? collect() : $pilih->filter(fn ($t) => $jatah->jenis->lama($t, $t) < 1);
+            if ($libur->isNotEmpty()) {
+                throw ValidationException::withMessages(['tanggal_cuti' => 'Tanggal ' . $libur->map(fn ($t) => Carbon::parse($t)->format('d/m'))->join(', ') . ' adalah akhir pekan / hari libur. Hapus dari pilihan.']);
+            }
+            $d['_tanggal'] = $pilih->all();
+        }
+        $hari = $d['lama'] = $pilih ? $pilih->count() : $jatah->jenis->lama($d['tgl_mulai'], $d['tgl_selesai']);
         if ($hari < 1) {
             throw ValidationException::withMessages(['tgl_selesai' => 'Rentang tanggal hanya berisi akhir pekan / hari libur.']);
         }

@@ -97,7 +97,7 @@
                     <a href="{{ route('pengajuan.show', $c) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                         <div>
                             <div>{{ $c->jenisCuti->nama }} <small class="text-muted">· {{ $c->hari }} hari</small></div>
-                            <small class="text-muted">{{ $c->tgl_mulai->translatedFormat('d M') }} – {{ $c->tgl_selesai->translatedFormat('d M Y') }}</small>
+                            <small class="text-muted">{{ $c->teksTanggal('d M Y') }}</small>
                         </div>
                         <span class="badge text-bg-{{ \App\Models\Pengajuan::warna($c->status) }}">{{ $c->status }}</span>
                     </a>
