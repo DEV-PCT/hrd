@@ -23,9 +23,17 @@ class PerubahanJabatan extends Model
     ];
     const JENIS = ['promosi' => 'Promosi', 'mutasi' => 'Mutasi', 'demosi' => 'Demosi'];
 
+    // Demosi (SOP no. 10): usulan ke Rektor → tim investigasi → BAP → keputusan Rektor
+    const STATUS_DEMOSI = [
+        'usulan' => ['Menunggu Rektor (bentuk tim)', 'warning'], 'investigasi' => ['Investigasi', 'primary'],
+        'menunggu_rektor' => ['BAP menunggu keputusan Rektor', 'info'], 'disetujui' => ['Disetujui, SK disiapkan', 'success'],
+        'dikembalikan' => ['Dikembalikan ke Koordinator', 'secondary'],
+    ];
+
     public function statusLabel(): array
     {
-        return ($this->jenis === 'mutasi' ? self::STATUS_MUTASI[$this->status] ?? null : null) ?? self::STATUS[$this->status] ?? [$this->status, 'secondary'];
+        $khusus = ['mutasi' => self::STATUS_MUTASI, 'demosi' => self::STATUS_DEMOSI][$this->jenis] ?? [];
+        return $khusus[$this->status] ?? self::STATUS[$this->status] ?? [$this->status, 'secondary'];
     }
 
     // Tes promosi menurut SOP; nilai 0–100, lulus bila rata-rata ≥ batas lulus

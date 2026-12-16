@@ -59,7 +59,7 @@ class PromosiController extends Controller
 
     public function show(PJ $promosi)
     {
-        if ($promosi->jenis === 'mutasi') return redirect()->route('mutasi.show', $promosi);
+        if ($promosi->jenis !== 'promosi') return redirect()->route($promosi->jenis . '.show', $promosi);
         $this->bolehLihat($promosi);
         return view('promosi.show', ['pj' => $promosi->load('staff'), 'hrd' => $this->isAdmin(), 'rektor' => $this->rektor(),
             'pengusul' => $this->myStaffIds()->contains($promosi->diusulkan_oleh), 'batas' => PJ::batasLulus(),
