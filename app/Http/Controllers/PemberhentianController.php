@@ -179,7 +179,7 @@ class PemberhentianController extends Controller
         $this->bolehLihat($pj);
         abort_unless(in_array($pj->status, ['serah_terima', 'selesai'], true), 404);
         $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('promosi.validasi', $pj->kode_validasi))->size(240)->margin(0)->build()->getString());
-        return view('pemberhentian.sk', ['pj' => $pj->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')]);
+        return $this->pdf('pemberhentian.sk', ['pj' => $pj->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'SK-Pemberhentian-' . $pj->staff?->nama);
     }
 
     private function rektor(): bool

@@ -15,10 +15,11 @@
     table.diktum td { vertical-align: top; padding: 2px 4px; text-align: justify; }
     .aksi { text-align: right; margin-bottom: 10px; font-family: Arial, sans-serif; }
     @media print { .aksi { display: none; } .hal { margin: 0 auto; } }
+    @isset($pdf) @page { size: A4; margin: 15mm 20mm; } .hal { max-width: none; margin: 0; padding: 0; } @endisset
 </style>
 </head>
 <body><div class="hal">
-    <div class="aksi"><button onclick="window.print()">Cetak</button></div>
+    @empty($pdf)<div class="aksi"><button onclick="window.print()">Cetak</button></div>@endempty
     @yield('isi')
 </div></body>
 </html>

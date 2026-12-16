@@ -140,7 +140,7 @@ class SuratPeringatanController extends Controller
         $this->bolehLihat($peringatan);
         abort_unless($peringatan->status === 'terbit', 404);
         $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('peringatan.validasi', $peringatan->kode_validasi))->size(240)->margin(0)->build()->getString());
-        return view('peringatan.cetak', ['sp' => $peringatan->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')]);
+        return $this->pdf('peringatan.cetak', ['sp' => $peringatan->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'Surat-Peringatan-' . $peringatan->staff?->nama);
     }
 
     // Halaman publik tujuan QR: hanya ringkasan

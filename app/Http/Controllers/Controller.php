@@ -11,6 +11,15 @@ class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    // Surat resmi (SK, SP, SPK) diunduh sebagai PDF A4; gambar asset() diganti path lokal agar terbaca DomPDF
+    protected function pdf(string $view, array $data, string $nama)
+    {
+        $html = view($view, $data + ['pdf' => true])->render();
+        $html = str_replace(rtrim(asset('/'), '/') . '/', str_replace('\\', '/', public_path()) . '/', $html);
+        return \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('a4')
+            ->stream(preg_replace('/[^\w.-]+/', '-', $nama) . '.pdf');
+    }
+
     protected function isAdmin(): bool
     {
         return \Illuminate\Support\Facades\Gate::allows('admin');

@@ -154,7 +154,7 @@ class PromosiController extends Controller
         $this->bolehLihat($promosi);
         abort_unless($promosi->status === 'sk_terbit', 404);
         $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('promosi.validasi', $promosi->kode_validasi))->size(240)->margin(0)->build()->getString());
-        return view('promosi.sk', ['pj' => $promosi->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')]);
+        return $this->pdf('promosi.sk', ['pj' => $promosi->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'SK-Promosi-' . $promosi->staff?->nama);
     }
 
     public function validasi(string $kode)
