@@ -9,7 +9,7 @@
         @can('admin')<span class="d-flex gap-1"><a href="{{ route('promosi.create', ['staff' => $staff->id]) }}" class="btn btn-sm btn-outline-success">Promosi</a><a href="{{ route('mutasi.create', ['staff' => $staff->id]) }}" class="btn btn-sm btn-outline-primary">Mutasi</a><a href="{{ route('demosi.create', ['staff' => $staff->id]) }}" class="btn btn-sm btn-outline-danger">Demosi</a></span>@endcan</div>
     <ul class="list-group list-group-flush small">
         @forelse ($daftarPr as $pr)
-            <a href="{{ route($pr->jenis . '.show', $pr) }}" class="list-group-item list-group-item-action d-flex justify-content-between gap-2">
+            <a href="{{ route(($pr->jenis === 'berhenti' ? 'pemberhentian' : $pr->jenis) . '.show', $pr) }}" class="list-group-item list-group-item-action d-flex justify-content-between gap-2">
                 <span><span class="badge text-bg-light border">{{ \App\Models\PerubahanJabatan::JENIS[$pr->jenis] }}</span> {{ $pr->jabatan_lama ?: '-' }}{{ $pr->jenis === 'mutasi' ? ' · ' . $pr->divisi_lama : '' }} <i class="bi bi-arrow-right text-success"></i> <strong>{{ $pr->jabatan_baru }}</strong>{{ $pr->jenis === 'mutasi' ? ' · ' . $pr->divisi_baru : '' }}
                     <br><span class="text-muted">{{ $pr->tmt ? 'TMT ' . $pr->tmt->translatedFormat('d M Y') : 'diusulkan ' . $pr->created_at->translatedFormat('d M Y') }}</span></span>
                 <span class="badge text-bg-{{ $pr->statusLabel()[1] }} align-self-start">{{ $pr->statusLabel()[0] }}</span></a>

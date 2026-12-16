@@ -21,7 +21,7 @@ class PerubahanJabatan extends Model
     const STATUS_MUTASI = [
         'usulan' => ['Diperiksa Warek II', 'warning'], 'hrd' => ['Disusun HRD', 'primary'], 'warek' => ['Usulan diperiksa Warek II', 'warning'],
     ];
-    const JENIS = ['promosi' => 'Promosi', 'mutasi' => 'Mutasi', 'demosi' => 'Demosi'];
+    const JENIS = ['promosi' => 'Promosi', 'mutasi' => 'Mutasi', 'demosi' => 'Demosi', 'berhenti' => 'Pemberhentian'];
 
     // Demosi (SOP no. 10): usulan ke Rektor → tim investigasi → BAP → keputusan Rektor
     const STATUS_DEMOSI = [
@@ -30,9 +30,17 @@ class PerubahanJabatan extends Model
         'dikembalikan' => ['Dikembalikan ke Koordinator', 'secondary'],
     ];
 
+    // Pemberhentian / pengunduran diri (SOP no. 12)
+    const STATUS_BERHENTI = [
+        'atasan' => ['Di atasan langsung', 'warning'], 'menunggu_rektor' => ['Menunggu persetujuan Rektor', 'info'],
+        'hrd' => ['Diproses Warek II & HRD', 'primary'], 'serah_terima' => ['LPJ & serah terima', 'primary'],
+        'selesai' => ['Selesai', 'success'], 'ditolak' => ['Tidak disetujui', 'danger'],
+    ];
+    const SERAH_TERIMA = ['arsip' => 'Arsip & dokumen pekerjaan', 'inventaris' => 'Inventaris (laptop, kunci, kartu, dll.)', 'akun' => 'Akun & password sistem', 'pekerjaan' => 'Pekerjaan berjalan'];
+
     public function statusLabel(): array
     {
-        $khusus = ['mutasi' => self::STATUS_MUTASI, 'demosi' => self::STATUS_DEMOSI][$this->jenis] ?? [];
+        $khusus = ['mutasi' => self::STATUS_MUTASI, 'demosi' => self::STATUS_DEMOSI, 'berhenti' => self::STATUS_BERHENTI][$this->jenis] ?? [];
         return $khusus[$this->status] ?? self::STATUS[$this->status] ?? [$this->status, 'secondary'];
     }
 

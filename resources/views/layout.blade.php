@@ -174,6 +174,8 @@
         + ($prFitur && \App\Models\Pejabat::peranDari($akunSaya)->contains('warek2') ? \App\Models\PerubahanJabatan::where('jenis', 'mutasi')->whereIn('status', ['usulan', 'warek'])->count() : 0);
     $demBadge = !$prFitur ? 0 : ($admin ? \App\Models\PerubahanJabatan::where('jenis', 'demosi')->whereIn('status', ['investigasi', 'disetujui'])->count() : 0)
         + ($spRektor ? \App\Models\PerubahanJabatan::where('jenis', 'demosi')->whereIn('status', ['usulan', 'menunggu_rektor'])->count() : 0);
+    $phkBadge = !$prFitur ? 0 : ($admin ? \App\Models\PerubahanJabatan::where('jenis', 'berhenti')->whereIn('status', ['hrd', 'serah_terima'])->count() : 0)
+        + ($spRektor ? \App\Models\PerubahanJabatan::where('jenis', 'berhenti')->where('status', 'menunggu_rektor')->count() : 0);
     $prMenu = $prFitur && !$admin && ($spRektor || \App\Models\Staff::whereIn('atasan_id', $akunSaya)->exists());
     $spMenu = $spFitur && !$admin && ($spRektor || \App\Models\Staff::whereIn('atasan_id', $akunSaya)->exists());
     $trainingMenunggu = $rekrutmen && $admin ? \App\Models\RiwayatTraining::where('status', 'Menunggu')->count() : 0;
@@ -213,14 +215,16 @@
         $admin ? ['grup', 'grupKarier', 'Karier & Disiplin', 'signpost-2', null, [
             ...($prFitur ? [['promosi.index', 'graph-up-arrow', 'Promosi Pegawai', 'aktif' => 'promosi.*', 'badge' => $prBadge],
                 ['mutasi.index', 'arrow-left-right', 'Mutasi Pegawai', 'aktif' => 'mutasi.*', 'badge' => $mutBadge],
-                ['demosi.index', 'graph-down-arrow', 'Demosi Pegawai', 'aktif' => 'demosi.*', 'badge' => $demBadge]] : []),
+                ['demosi.index', 'graph-down-arrow', 'Demosi Pegawai', 'aktif' => 'demosi.*', 'badge' => $demBadge],
+                ['pemberhentian.index', 'box-arrow-right', 'Pemberhentian Pegawai', 'aktif' => 'pemberhentian.*', 'badge' => $phkBadge]] : []),
             ...($spFitur ? [['peringatan.index', 'exclamation-octagon', 'Surat Peringatan', 'aktif' => 'peringatan.*', 'badge' => $spBadge]] : []),
-            ...collect(\App\Support\AlurSop::DATA)->except([...($spFitur ? ['peringatan'] : []), ...($prFitur ? ['promosi', 'mutasi', 'demosi'] : [])])
+            ...collect(\App\Support\AlurSop::DATA)->except([...($spFitur ? ['peringatan'] : []), ...($prFitur ? ['promosi', 'mutasi', 'demosi', 'pemberhentian'] : [])])
                 ->map(fn ($a, $k) => ['alur.show', $a['ikon'], $a['judul'], 'aktif' => 'alur.show', 'param' => $k])->values()->all(),
-        ], 'badge' => $spBadge + $prBadge + $mutBadge + $demBadge] : null,
+        ], 'badge' => $spBadge + $prBadge + $mutBadge + $demBadge + $phkBadge] : null,
         $prMenu ? ['promosi.index', 'promosi.*', 'graph-up-arrow', 'Promosi Pegawai', 'badge' => $prBadge] : null,
         $prFitur && !$admin && ($prMenu || \App\Models\Pejabat::peranDari($akunSaya)->contains('warek2')) ? ['mutasi.index', 'mutasi.*', 'arrow-left-right', 'Mutasi Pegawai', 'badge' => $mutBadge] : null,
         $prMenu ? ['demosi.index', 'demosi.*', 'graph-down-arrow', 'Demosi Pegawai', 'badge' => $demBadge] : null,
+        $prFitur && !$admin ? ['pemberhentian.index', 'pemberhentian.*', 'box-arrow-right', 'Pengunduran Diri', 'badge' => $phkBadge] : null,
         $spMenu ? ['peringatan.index', 'peringatan.*', 'exclamation-octagon', 'Surat Peringatan', 'badge' => $spBadge] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,
         $admin ? ['grup', 'grupPengaturan', 'Pengaturan', 'gear', 'pengaturan.index', \App\Support\Menu::pengaturan()] : null,

@@ -151,6 +151,20 @@ Route::middleware('auth')->group(function () {
         Route::post('{demosi}/batal', 'batal')->name('batal');
         Route::get('{demosi}/sk', 'sk')->name('sk');
     });
+    // Pemberhentian / pengunduran diri (SOP no. 12)
+    Route::prefix('pemberhentian')->name('pemberhentian.')->controller(\App\Http\Controllers\PemberhentianController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('baru', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{pemberhentian}', 'show')->name('show');
+        Route::post('{pemberhentian}/teruskan', 'teruskan')->name('teruskan');
+        Route::post('{pemberhentian}/putuskan', 'putuskan')->name('putuskan');
+        Route::post('{pemberhentian}/terbitkan', 'terbitkan')->name('terbitkan');
+        Route::post('{pemberhentian}/serah-terima', 'serahTerima')->name('serah');
+        Route::post('{pemberhentian}/selesai', 'selesai')->name('selesai');
+        Route::post('{pemberhentian}/batal', 'batal')->name('batal');
+        Route::get('{pemberhentian}/sk', 'sk')->name('sk');
+    });
     // Surat teguran & peringatan (SP1–SP3)
     Route::prefix('surat-peringatan')->name('peringatan.')->controller(\App\Http\Controllers\SuratPeringatanController::class)->group(function () {
         Route::get('/', 'index')->name('index');
