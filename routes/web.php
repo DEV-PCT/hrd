@@ -121,6 +121,21 @@ Route::middleware('auth')->group(function () {
         Route::post('{promosi}/batal', 'batal')->name('batal');
         Route::get('{promosi}/sk', 'sk')->name('sk');
     });
+    // Mutasi pegawai (SOP no. 9)
+    Route::prefix('mutasi')->name('mutasi.')->controller(\App\Http\Controllers\MutasiController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('baru', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{mutasi}', 'show')->name('show');
+        Route::get('{mutasi}/ubah', 'edit')->name('edit');
+        Route::put('{mutasi}', 'update')->name('update');
+        Route::post('{mutasi}/periksa', 'periksa')->name('periksa');
+        Route::post('{mutasi}/susun', 'susun')->name('susun');
+        Route::post('{mutasi}/putuskan', 'putuskan')->name('putuskan');
+        Route::post('{mutasi}/terbitkan', 'terbitkan')->name('terbitkan');
+        Route::post('{mutasi}/batal', 'batal')->name('batal');
+        Route::get('{mutasi}/sk', 'sk')->name('sk');
+    });
     // Surat teguran & peringatan (SP1–SP3)
     Route::prefix('surat-peringatan')->name('peringatan.')->controller(\App\Http\Controllers\SuratPeringatanController::class)->group(function () {
         Route::get('/', 'index')->name('index');

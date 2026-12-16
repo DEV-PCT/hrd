@@ -17,6 +17,17 @@ class PerubahanJabatan extends Model
         'menunggu_rektor' => ['Menunggu Rektor', 'info'], 'disetujui' => ['Disetujui, SK disiapkan', 'success'], 'sk_terbit' => ['SK terbit', 'success'],
         'tidak_lulus' => ['Tidak lulus tes', 'danger'], 'ditolak' => ['Ditolak Rektor', 'danger'], 'dibatalkan' => ['Dibatalkan', 'secondary'],
     ];
+    // Mutasi (SOP no. 9): status khusus; label lain sama seperti promosi
+    const STATUS_MUTASI = [
+        'usulan' => ['Diperiksa Warek II', 'warning'], 'hrd' => ['Disusun HRD', 'primary'], 'warek' => ['Usulan diperiksa Warek II', 'warning'],
+    ];
+    const JENIS = ['promosi' => 'Promosi', 'mutasi' => 'Mutasi', 'demosi' => 'Demosi'];
+
+    public function statusLabel(): array
+    {
+        return ($this->jenis === 'mutasi' ? self::STATUS_MUTASI[$this->status] ?? null : null) ?? self::STATUS[$this->status] ?? [$this->status, 'secondary'];
+    }
+
     // Tes promosi menurut SOP; nilai 0–100, lulus bila rata-rata ≥ batas lulus
     const TES = ['tertulis' => 'Tes tertulis', 'wawancara' => 'Wawancara', 'presentasi' => 'Presentasi', 'psikologi' => 'Tes psikologi'];
 
@@ -36,11 +47,11 @@ class PerubahanJabatan extends Model
         return (int) Pengaturan::nilai('promosi_batas_lulus', '70');
     }
 
-    public static function nomorSk(): string
+    public static function nomorSk(string $jenis = 'promosi'): string
     {
         $romawi = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][now()->month];
-        $urut = static::whereYear('tgl_sk', now()->year)->whereNotNull('nomor_sk')->count() + 1;
-        return sprintf('%03d/SK-PROMOSI/ITB-PCT/%s/%d', $urut, $romawi, now()->year);
+        $urut = static::where('jenis', $jenis)->whereYear('tgl_sk', now()->year)->whereNotNull('nomor_sk')->count() + 1;
+        return sprintf('%03d/SK-%s/ITB-PCT/%s/%d', $urut, strtoupper($jenis), $romawi, now()->year);
     }
 
     public static function kodeBaru(): string

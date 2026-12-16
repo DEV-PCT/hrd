@@ -16,7 +16,7 @@
                 <h4 class="text-success mb-1">Dokumen SAH</h4><div class="small text-muted">SK ini benar diterbitkan melalui Sistem HRD ITB PalComTech.</div></div>
             <table class="table mb-0">
                 <tr><th style="width:42%">Nomor</th><td>{{ $pj->nomor_sk }}</td></tr>
-                <tr><th>Jenis</th><td>SK Promosi: {{ $pj->jabatan_baru }}</td></tr>
+                <tr><th>Jenis</th><td>SK {{ \App\Models\PerubahanJabatan::JENIS[$pj->jenis] }}: {{ $pj->jabatan_baru }}{{ $pj->jenis === 'mutasi' ? ' · ' . $pj->divisi_baru : '' }}</td></tr>
                 <tr><th>Diberikan kepada</th><td>{{ $pj->staff?->nama }}</td></tr>
                 <tr><th>Tanggal</th><td>{{ $pj->tgl_sk->translatedFormat('d F Y') }}</td></tr>
                 <tr><th>Ditandatangani</th><td>{{ $pj->penandatangan }}<br><small class="text-muted">Rektor</small></td></tr>
