@@ -3,7 +3,7 @@
 @php
     $pemilik = $riwayat->staff ?? $riwayat->dosen
         ?? \App\Models\Staff::find($riwayat->staff_id) ?? \App\Models\Dosen::find($riwayat->dosen_id);
-    $profil = $riwayat->staff_id ? route('staff.show', $riwayat->staff_id) : route('dosen.show', $riwayat->dosen_id);
+    $profil = $riwayat->staff_id ? route('staff.show', $riwayat->staff_id) : ($riwayat->dosen_id ? route('dosen.show', $riwayat->dosen_id) : route('riwayat.index'));
     $v = fn ($f) => old($f, $riwayat->$f);
 @endphp
 @section('breadcrumb')
