@@ -30,6 +30,7 @@
     $centang = fn ($k) => $kategori === $k ? '&#10003;' : '&nbsp;';
     $koreksi = collect($p->riwayat)->contains(fn ($k) => str_contains($k['catatan'] ?? '', 'Dijadwal ulang') || str_contains($k['catatan'] ?? '', 'Lama '));
     $setuju = $p->status === 'Disetujui';
+    $terbilang = fn ($n) => $n . (($t = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas', 'dua belas', 'tiga belas', 'empat belas'][$n] ?? '') ? "($t)" : '');
     $ttdImg = $setuju && $qr ? '<img class="ttd" src="data:image/png;base64,' . $qr . '">' : '<div class="belum"><br><br>[Belum disetujui]</div>';
 @endphp
 
@@ -99,14 +100,14 @@
     <p style="text-align:center;font-weight:bold;font-size:14pt;margin:18px 0 2px">Surat Persetujuan Pengajuan Cuti</p>
     <p style="text-align:center;margin:0 0 12px">Nomor: {{ $p->nomor }}</p>
 
-    <p style="text-align:justify;margin:0">Berdasarkan pengajuan cuti {{ $kategori }} saudara dan telah mendapat persetujuan dari Pimpinan INSTITUT PalComTech,
-        maka cuti {{ $kategori === 'Khusus' ? "Khusus ({$nama})" : $kategori }} diberikan selama {{ $p->hari }} hari kepada :</p>
+    <p style="text-align:justify;margin:0">Berdasarkan pengajuan cuti {{ strtolower($kategori) }} saudara dan telah mendapat persetujuan dari Pimpinan Institut Teknologi dan Bisnis PalComTech,
+        maka cuti {{ $kategori === 'Khusus' ? "khusus ({$nama})" : strtolower($kategori) }} diberikan selama {{ $terbilang($p->hari) }} hari kepada :</p>
     <table class="data">
         <tr><td class="l">Nama</td><td>: {{ $p->staff->nama ?? '-' }}</td></tr>
         <tr><td class="l">Divisi</td><td>: {{ $p->staff->divisi ?? '-' }}</td></tr>
     </table>
     <p style="text-align:justify;margin:0">Berdasarkan rencana cuti {{ strtolower($kategori) }} dan telah mendapat persetujuan dari atasannya, maka kepada yang bersangkutan
-        diberikan cuti {{ strtolower($kategori) }} selama {{ $p->hari }} hari.</p>
+        diberikan cuti {{ strtolower($kategori) }} selama {{ $terbilang($p->hari) }} hari.</p>
     <table class="data">
         <tr><td class="l">Mulai cuti tanggal</td><td>: {{ $tgl($p->tgl_mulai) }}</td></tr>
         <tr><td class="l">Berakhir cuti tanggal</td><td>: {{ $tgl($p->tgl_selesai) }}</td></tr>
@@ -126,11 +127,11 @@
     <p>Demikian surat persetujuan cuti {{ strtolower($kategori) }} ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
 
     <div style="margin-top:16px">
-        {{ $kota }}, {{ $tgl($p->disetujui_at) }}<br>INSTITUT PalComTech<br>
+        {{ $kota }}, {{ $tgl($p->disetujui_at) }}<br>Institut Teknologi dan Bisnis PalComTech<br>
         {!! $ttdImg !!}<br>
-        <strong style="text-decoration:underline">{{ $warek2->nama ?? '........................................' }}</strong><br>Wakil Rektor 2
+        <strong style="text-decoration:underline">{{ $warek2->nama ?? '........................................' }}</strong><br>Wakil Rektor II
     </div>
-    <p class="kecil" style="margin-top:6px">Ditandatangani secara elektronik. Pindai QR untuk memeriksa keaslian.</p>
+    <p class="kecil" style="margin-top:6px">Ditandatangani secara elektronik dengan QR sebagai pengganti tanda tangan basah. Pindai QR untuk memeriksa keaslian surat.</p>
 
     <p style="margin-top:14px;font-style:italic">Note :<br>Memperpanjang cuti secara sepihak tanpa mendapat persetujuan dari HRD, akan diberikan sanksi.</p>
 </div>
