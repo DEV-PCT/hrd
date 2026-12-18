@@ -257,6 +257,19 @@ class PengajuanController extends Controller
                 ->data(route('validasi', $pengajuan->kode_validasi))->size(240)->margin(0)->build()->getString())
             : null;
 
+        // Surat Keterangan (Keterangan Bekerja / Aktif Mengajar) yang disetujui HRD → Surat Keterangan Kerja resmi
+        $jenisSurat = $pengajuan->data['jenis_surat'] ?? null;
+        if (str_starts_with($pengajuan->jenis->nama ?? '', 'Surat Keterangan') && $pengajuan->status === 'Disetujui' && $qr
+            && in_array($jenisSurat, ['Keterangan Bekerja', 'Keterangan Aktif Mengajar'], true)) {
+            [$ttd, $jabatanTtd] = $this->ttdSkk();
+            $s = $pengajuan->staff;
+            return $this->unduhPdf('pengajuan.skk', ['s' => $s, 'nomor' => $pengajuan->nomor, 'tanggal' => $pengajuan->disetujui_at ?? now(),
+                'jabatan' => $s?->level, 'divisi' => $s?->divisi, 'sampai' => null, 'mengajar' => $jenisSurat === 'Keterangan Aktif Mengajar',
+                'keperluan' => $pengajuan->data['keperluan'] ?? null, 'tujuan' => $pengajuan->data['tujuan'] ?? null,
+                'penandatangan' => $ttd, 'jabatanTtd' => $jabatanTtd, 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')],
+                'Surat-Keterangan-Kerja-' . $s?->nama);
+        }
+
         // Cuti: format resmi HRD (form + surat persetujuan bertanda tangan Warek II)
         if ($pengajuan->jenis_cuti_id) {
             $kembali = $pengajuan->tgl_selesai->copy()->addDay();

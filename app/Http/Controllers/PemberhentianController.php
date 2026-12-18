@@ -158,9 +158,9 @@ class PemberhentianController extends Controller
         abort_unless($this->isAdmin(), 403);
         abort_unless($pj->status === 'serah_terima' && !empty($pj->tes['lpj']), 422, 'LPJ & serah terima belum dikirim.');
         $pj->update(['status' => 'selesai']);
-        Kabar::pegawai(collect([$pj->staff_id, $pj->staff?->atasan_id])->filter(), '✅ Proses pemberhentian <b>' . e($pj->staff?->nama) . "</b> selesai.\nSK: {$pj->nomor_sk}\nTerima kasih atas pengabdiannya.",
+        Kabar::pegawai(collect([$pj->staff_id, $pj->staff?->atasan_id])->filter(), '✅ Proses pemberhentian <b>' . e($pj->staff?->nama) . "</b> selesai.\nSK: {$pj->nomor_sk}\nSurat Keterangan Kerja dapat diunduh dari halaman ini.\nTerima kasih atas pengabdiannya.",
             route('pemberhentian.show', $pj), "hrd-berhenti-{$pj->id}-selesai");
-        return back()->with('ok', 'Proses pemberhentian selesai. Nonaktifkan akun pegawai di eUniversity setelah tanggal berhenti.');
+        return back()->with('ok', 'Proses pemberhentian selesai. Surat Keterangan Kerja dapat diunduh. Nonaktifkan akun pegawai di eUniversity setelah tanggal berhenti.');
     }
 
     public function batal(PJ $pemberhentian)
@@ -180,6 +180,24 @@ class PemberhentianController extends Controller
         abort_unless(in_array($pj->status, ['serah_terima', 'selesai'], true), 404);
         $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('promosi.validasi', $pj->kode_validasi))->size(240)->margin(0)->build()->getString());
         return $this->unduhPdf('pemberhentian.sk', ['pj' => $pj->load('staff'), 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'SK-Pemberhentian-' . $pj->staff?->nama);
+    }
+
+    // Surat Keterangan Kerja (paklaring) untuk pegawai yang proses pemberhentiannya selesai; nomor disimpan saat pertama dibuat
+    public function skk(PJ $pemberhentian)
+    {
+        $pj = $pemberhentian;
+        $this->bolehLihat($pj);
+        abort_unless($pj->status === 'selesai', 404);
+        if (empty($pj->tes['nomor_skk'])) {
+            $romawi = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][now()->month];
+            $urut = PJ::where('jenis', 'berhenti')->whereNotNull('tes->nomor_skk')->where('tes->tgl_skk', 'like', now()->year . '%')->count() + 1;
+            $pj->update(['tes' => [...($pj->tes ?? []), 'nomor_skk' => sprintf('%03d/SKK/HRD-ITB-PCT/%s/%d', $urut, $romawi, now()->year), 'tgl_skk' => now()->toDateString()]]);
+        }
+        [$ttd, $jabatanTtd] = $this->ttdSkk();
+        $qr = base64_encode(\Endroid\QrCode\Builder\Builder::create()->data(route('promosi.validasi', $pj->kode_validasi))->size(240)->margin(0)->build()->getString());
+        return $this->unduhPdf('pengajuan.skk', ['s' => $pj->staff, 'nomor' => $pj->tes['nomor_skk'], 'tanggal' => \Carbon\Carbon::parse($pj->tes['tgl_skk']),
+            'jabatan' => $pj->jabatan_lama, 'divisi' => $pj->divisi_lama, 'sampai' => $pj->tmt, 'mengajar' => false, 'keperluan' => null, 'tujuan' => null,
+            'penandatangan' => $ttd, 'jabatanTtd' => $jabatanTtd, 'qr' => $qr, 'kota' => Pengaturan::nilai('kota', 'Palembang')], 'Surat-Keterangan-Kerja-' . $pj->staff?->nama);
     }
 
     private function rektor(): bool

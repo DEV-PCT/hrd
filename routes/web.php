@@ -164,6 +164,7 @@ Route::middleware('auth')->group(function () {
         Route::post('{pemberhentian}/selesai', 'selesai')->name('selesai');
         Route::post('{pemberhentian}/batal', 'batal')->name('batal');
         Route::get('{pemberhentian}/sk', 'sk')->name('sk');
+        Route::get('{pemberhentian}/surat-keterangan-kerja', 'skk')->name('skk');
     });
     // Surat teguran & peringatan (SP1–SP3)
     Route::prefix('surat-peringatan')->name('peringatan.')->controller(\App\Http\Controllers\SuratPeringatanController::class)->group(function () {

@@ -6,7 +6,7 @@
 
 @section('actions')
     <a href="{{ route('pengajuan.pdf', $p) }}" target="_blank" class="btn {{ $p->status === 'Disetujui' ? 'btn-success' : 'btn-outline-secondary' }}">
-        <i class="bi bi-file-earmark-pdf me-1"></i>{{ $p->status === 'Disetujui' ? 'Unduh PDF Bertanda Tangan' : 'Pratinjau PDF' }}</a>
+        <i class="bi bi-file-earmark-pdf me-1"></i>{{ $p->status !== 'Disetujui' ? 'Pratinjau PDF' : (str_starts_with($p->jenis->nama ?? '', 'Surat Keterangan') && in_array($p->data['jenis_surat'] ?? '', ['Keterangan Bekerja', 'Keterangan Aktif Mengajar']) ? 'Unduh Surat Keterangan Kerja' : 'Unduh PDF Bertanda Tangan') }}</a>
     @if ($bolehLihatSendiri && !$p->selesai())
         @php($lagi = $p->jedaIngat())
         <form method="post" action="{{ route('pengajuan.ingatkan', $p) }}">@csrf

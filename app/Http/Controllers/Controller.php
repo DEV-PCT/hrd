@@ -20,6 +20,13 @@ class Controller extends BaseController
             ->stream(preg_replace('/[^\w.-]+/', '-', $nama) . '.pdf');
     }
 
+    // Penandatangan surat keterangan kerja: Wakil Rektor II (bidang SDM), cadangan Rektor/penandatangan default
+    protected function ttdSkk(): array
+    {
+        $warek2 = \App\Models\Staff::find(\App\Models\Pejabat::where('peran', 'warek2')->value('staff_id')) ?? \App\Models\Pejabat::dariRole('warek2')->first();
+        return $warek2 ? [$warek2->nama, 'Wakil Rektor II'] : [\App\Models\Pengaturan::penandatangan()?->nama ?? '........................', 'Rektor'];
+    }
+
     protected function isAdmin(): bool
     {
         return \Illuminate\Support\Facades\Gate::allows('admin');

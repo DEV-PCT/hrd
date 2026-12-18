@@ -5,7 +5,8 @@
     <li class="breadcrumb-item"><a href="{{ route('pemberhentian.index') }}" class="text-decoration-none">Pemberhentian</a></li>
 @endsection
 @section('actions')
-    @if (in_array($pj->status, ['serah_terima', 'selesai']))<a href="{{ route('pemberhentian.sk', $pj) }}" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-printer me-1"></i>Cetak surat / SK</a>@endif
+    @if (in_array($pj->status, ['serah_terima', 'selesai']))<a href="{{ route('pemberhentian.sk', $pj) }}" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-pdf me-1"></i>Surat persetujuan / SK</a>@endif
+    @if ($pj->status === 'selesai')<a href="{{ route('pemberhentian.skk', $pj) }}" target="_blank" class="btn btn-primary"><i class="bi bi-file-earmark-pdf me-1"></i>Surat Keterangan Kerja</a>@endif
 @endsection
 
 @section('content')
