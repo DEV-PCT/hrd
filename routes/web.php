@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard/dosen/rapor', [RaporDosenController::class, 'index'])->name('dashboard.dosen.rapor.index');
     Route::get('dashboard/dosen/rapor/{dosen}', [RaporDosenController::class, 'show'])->name('dashboard.dosen.rapor');
     Route::post('dashboard/dosen/rapor/{dosen}', [RaporDosenController::class, 'simpan'])->name('dashboard.dosen.rapor.simpan');
+    Route::put('dashboard/dosen/capaian/{capaian}/ubah', [RaporDosenController::class, 'ubah'])->name('dashboard.dosen.capaian.ubah');
     Route::patch('dashboard/dosen/capaian/{capaian}', [RaporDosenController::class, 'status'])->name('dashboard.dosen.capaian.status');
     Route::delete('dashboard/dosen/capaian/{capaian}', [RaporDosenController::class, 'hapus'])->name('dashboard.dosen.capaian.hapus');
     Route::post('dashboard/dosen/kompetensi/{dosen}', [DashboardDosenController::class, 'simpanKompetensi'])->name('dashboard.dosen.kompetensi.simpan');

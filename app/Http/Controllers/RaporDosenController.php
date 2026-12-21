@@ -74,6 +74,19 @@ class RaporDosenController extends Controller
         return redirect()->to(route('dashboard.dosen.rapor', $dosen) . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' ditambahkan.');
     }
 
+    // Ubah isian rapor dari dialog per segmen
+    public function ubah(Request $r, CapaianDosen $capaian)
+    {
+        abort_unless($this->isAdmin(), 403);
+        $d = $r->validate([
+            'jenis' => ['required', Rule::in(array_keys(CapaianDosen::JENIS))],
+            'judul' => 'required|string|max:500', 'tahun' => 'nullable|string|max:40', 'bulan' => 'nullable|integer|min:1|max:12',
+            'sumber' => 'nullable|string|max:255', 'status' => 'nullable|string|max:255', 'keterangan' => 'nullable|string|max:500', 'link' => 'nullable|url|max:500',
+        ]);
+        $capaian->update($d);
+        return redirect()->to(route('dashboard.dosen.rapor', $capaian->dosen_id) . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' diperbarui.');
+    }
+
     // Ubah status roadmap (Tercapai / Tidak Tercapai) tanpa form panjang
     public function status(Request $r, CapaianDosen $capaian)
     {
