@@ -91,10 +91,23 @@
     </div>
 
     <div class="col-xl-8 d-flex flex-column gap-3">
+        {{-- Karier & capaian dalam tab: roadmap, sertifikat, prestasi, publikasi, rekognisi --}}
+        @php($tabCapaian = ['roadmap' => 'Roadmap'] + collect(['sertifikat', 'prestasi', 'publikasi', 'rekognisi'])->mapWithKeys(fn ($j) => [$j => $C::JENIS[$j]])->all())
+        <div class="card" id="capaian">
+            <div class="card-header pb-0 border-bottom-0">
+                <div class="mb-2">Karier & Capaian</div>
+                <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-auto" role="tablist" style="white-space:nowrap">
+                    @foreach ($tabCapaian as $j => $l)
+                        <li class="nav-item"><button class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-{{ $j }}" type="button" role="tab">{{ $l }}
+                            <span class="badge text-bg-light">{{ ($capaian[$j] ?? collect())->count() }}</span></button></li>
+                    @endforeach
+                </ul>
+            </div>
+            <div class="tab-content">
         {{-- Roadmap karier --}}
         @php($roadmap = ($capaian['roadmap'] ?? collect())->sortBy(fn ($x) => sprintf('%04d%02d', (int) $x->tahun, $x->bulan ?? 0)))
-        <div class="card" id="roadmap">
-            <div class="card-header d-flex justify-content-between align-items-center">Roadmap Karier @if ($bolehUbah)<button type="button" class="btn btn-sm btn-outline-primary py-0 d-print-none" data-isian-baru="roadmap"><i class="bi bi-plus-lg"></i> Tambah</button>@endif</div>
+        <div class="tab-pane fade show active" id="tab-roadmap" role="tabpanel">
+            <div class="d-flex justify-content-end px-3 py-2 border-bottom">@if ($bolehUbah)<button type="button" class="btn btn-sm btn-outline-primary py-0 d-print-none" data-isian-baru="roadmap"><i class="bi bi-plus-lg"></i> Tambah</button>@endif</div>
             <ul class="list-group list-group-flush small">
                 @forelse ($roadmap as $x)
                     @php($lewat = (int) $x->tahun < now()->year || ((int) $x->tahun === now()->year && $x->bulan && $x->bulan < now()->month))
@@ -125,11 +138,11 @@
         {{-- Sertifikat, prestasi, publikasi, rekognisi --}}
         @foreach (['sertifikat', 'prestasi', 'publikasi', 'rekognisi'] as $jenis)
             @php($daftar = ($capaian[$jenis] ?? collect())->sortByDesc('tahun'))
-            <div class="card" id="{{ $jenis }}">
-                <div class="card-header d-flex justify-content-between"><span>{{ $C::JENIS[$jenis] }} <span class="badge text-bg-light">{{ $daftar->count() }}</span></span>
+            <div class="tab-pane fade" id="tab-{{ $jenis }}" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom"><span></span>
                     <span class="d-flex gap-2 align-items-center">@if ($jenis === 'sertifikat')<small class="text-muted">{{ $daftar->filter->kompetensi->count() }} sertifikat kompetensi (BNSP/LSP)</small>@endif
                     @if ($bolehUbah)<button type="button" class="btn btn-sm btn-outline-primary py-0 d-print-none" data-isian-baru="{{ $jenis }}"><i class="bi bi-plus-lg"></i> Tambah</button>@endif</span></div>
-                <div class="table-responsive" style="max-height:300px">
+                <div class="table-responsive" style="max-height:420px">
                 <table class="table table-sm small mb-0 align-middle">
                     @forelse ($daftar as $x)
                         <tr>
@@ -147,6 +160,15 @@
                 </div>
             </div>
         @endforeach
+            </div>
+        </div>
+        <style>@media print { #capaian .tab-pane { display: block !important; opacity: 1 !important; } #capaian .nav-tabs { display: none; } }</style>
+        <script>
+        (() => { // buka tab sesuai #jenis setelah simpan/hapus
+            const j = location.hash.slice(1), b = j && document.querySelector('#capaian [data-bs-target="#tab-' + j + '"]');
+            if (b) { bootstrap.Tab.getOrCreateInstance(b).show(); document.getElementById('capaian').scrollIntoView(); }
+        })();
+        </script>
 
         {{-- Bimbingan PKL / proposal / skripsi (eUniversity) --}}
         <div class="card">
