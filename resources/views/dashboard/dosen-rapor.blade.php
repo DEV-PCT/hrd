@@ -19,6 +19,7 @@
 @endsection
 
 @section('content')
+@include('dosen._kepala', ['kd' => $d, 'kMasa' => is_numeric($nilai->masa ?? null) ? (float) $nilai->masa : null])
 <div class="row g-3">
     {{-- Profil & kualifikasi --}}
     <div class="col-xl-4 d-flex flex-column gap-3">
@@ -27,7 +28,7 @@
             <table class="table table-sm small mb-0">
                 <tr><th style="width:42%">NIDN</th><td>{{ $d->nidn ?? '-' }}</td></tr>
                 <tr><th>Program Studi</th><td>{{ $d->program_studi ?? '-' }}</td></tr>
-                <tr><th>TMT Dosen</th><td>{{ $tgl($d->tmt_dosen ?? $d->mulai_kerja) }} <span class="text-muted">({{ $nilai->masa ?? '-' }} th)</span></td></tr>
+                <tr><th>TMT Dosen</th><td>{{ $tgl($d->tmt_dosen ?? $d->mulai_kerja) }} <span class="text-muted">({{ is_numeric($nilai->masa ?? null) ? number_format($nilai->masa, 1, ',', '') : '-' }} th)</span></td></tr>
                 <tr><th>Jabatan Fungsional</th><td>{{ $d->jabatan_fungsional ?? 'Non JFA' }}{{ $d->angka_kredit ? " ({$d->angka_kredit})" : '' }}<br><small class="text-muted">TMT {{ $tgl($d->tmt_jabfung) }}</small></td></tr>
                 <tr><th>Jafung seharusnya</th><td>@if ($nilai->seharusnya !== null){{ $J::JAFUNG[$nilai->seharusnya] }} <span class="badge text-bg-{{ $nilai->tepat ? 'success' : 'warning' }}">{{ $nilai->tepat ? 'Tepat' : 'Tertinggal' }}</span>@else - @endif</td></tr>
                 <tr><th>Naik berikutnya</th><td>@if ($nilai->jenjang < 4){{ $J::JAFUNG[min($nilai->jenjang + 1, 4)] }} · {{ $nilai->layakNaik ? ($nilai->bisaNaik ? 'sudah bisa diajukan' : 'mulai ' . $nilai->layakNaik->translatedFormat('M Y')) : 'TMT jafung belum diisi' }}@endif</td></tr>
@@ -92,13 +93,13 @@
 
     <div class="col-xl-8 d-flex flex-column gap-3">
         {{-- Karier & capaian dalam tab: roadmap, sertifikat, prestasi, publikasi, rekognisi --}}
-        @php($tabCapaian = ['roadmap' => 'Roadmap'] + collect(['sertifikat', 'prestasi', 'publikasi', 'rekognisi'])->mapWithKeys(fn ($j) => [$j => $C::JENIS[$j]])->all())
+        @php($tabCapaian = ['roadmap' => 'Roadmap', 'sertifikat' => 'Sertifikat', 'prestasi' => 'Prestasi', 'publikasi' => 'Publikasi', 'rekognisi' => 'Rekognisi'])
         <div class="card" id="capaian">
             <div class="card-header pb-0 border-bottom-0">
-                <div class="mb-2">Karier & Capaian</div>
-                <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-auto" role="tablist" style="white-space:nowrap">
+                <div class="mb-2"><i class="bi bi-trophy me-1"></i> Karier & Capaian</div>
+                <ul class="nav nav-tabs card-header-tabs small" role="tablist">
                     @foreach ($tabCapaian as $j => $l)
-                        <li class="nav-item"><button class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-{{ $j }}" type="button" role="tab">{{ $l }}
+                        <li class="nav-item"><button class="nav-link py-1 px-2 {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-{{ $j }}" type="button" role="tab">{{ $l }}
                             <span class="badge text-bg-light">{{ ($capaian[$j] ?? collect())->count() }}</span></button></li>
                     @endforeach
                 </ul>

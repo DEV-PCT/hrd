@@ -15,8 +15,16 @@
         <span><i class="bi bi-trophy me-1"></i> Karier & Capaian Dosen</span>
         @if ($bolehRapor)<a href="{{ route('dashboard.dosen.rapor', $cDosen) }}" class="small">Rapor lengkap <i class="bi bi-arrow-right"></i></a>@endif
     </div>
-    <div class="px-3 pt-3 pb-1 fw-semibold small text-primary">Roadmap karier</div>
-    <table class="table table-sm small mb-3 align-middle" style="table-layout:fixed">
+    <ul class="nav nav-tabs px-3 pt-2 small flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap" role="tablist">
+        <li class="nav-item"><button class="nav-link py-1 px-2 active" data-bs-toggle="tab" data-bs-target="#cap-roadmap-{{ $cDosen->id }}" type="button">Roadmap <span class="badge text-bg-light">{{ $roadmap->count() }}</span></button></li>
+        @foreach ($tab as $j)
+            <li class="nav-item"><button class="nav-link py-1 px-2" data-bs-toggle="tab" data-bs-target="#cap-{{ $j }}-{{ $cDosen->id }}" type="button">
+                {{ ['sertifikat' => 'Sertifikat', 'prestasi' => 'Prestasi', 'publikasi' => 'Publikasi', 'rekognisi' => 'Rekognisi', 'teguran' => 'Teguran', 'catatan' => 'Catatan'][$j] ?? $C::JENIS[$j] }} <span class="badge text-bg-{{ $j === 'teguran' && ($semua[$j] ?? collect())->isNotEmpty() ? 'danger' : 'light' }}">{{ ($semua[$j] ?? collect())->count() }}</span></button></li>
+        @endforeach
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane show active" id="cap-roadmap-{{ $cDosen->id }}">
+    <table class="table table-sm small mb-0 align-middle" style="table-layout:fixed">
         <colgroup><col style="width:130px"><col><col style="width:150px"></colgroup>
         @forelse ($roadmap as $x)
             @php($lewat = (int) $x->tahun < now()->year || ((int) $x->tahun === now()->year && $x->bulan && $x->bulan < now()->month))
@@ -29,16 +37,10 @@
             <tr><td colspan="3" class="ps-3 text-muted">Belum ada roadmap.</td></tr>
         @endforelse
     </table>
-    <ul class="nav nav-tabs px-3 small flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap" role="tablist">
-        @foreach ($tab as $j)
-            <li class="nav-item"><button class="nav-link py-1 px-2 {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#cap-{{ $j }}-{{ $cDosen->id }}" type="button">
-                {{ ['sertifikat' => 'Sertifikat', 'prestasi' => 'Prestasi', 'teguran' => 'Teguran', 'catatan' => 'Catatan'][$j] ?? $C::JENIS[$j] }} <span class="badge text-bg-{{ $j === 'teguran' && ($semua[$j] ?? collect())->isNotEmpty() ? 'danger' : 'light' }}">{{ ($semua[$j] ?? collect())->count() }}</span></button></li>
-        @endforeach
-    </ul>
-    <div class="tab-content">
+        </div>
         @foreach ($tab as $j)
             @php($daftar = ($semua[$j] ?? collect())->sortByDesc(fn ($x) => (string) $x->tahun))
-            <div class="tab-pane {{ $loop->first ? 'show active' : '' }}" id="cap-{{ $j }}-{{ $cDosen->id }}">
+            <div class="tab-pane" id="cap-{{ $j }}-{{ $cDosen->id }}">
                 <div class="table-responsive" style="max-height:320px">
                 <table class="table table-sm small mb-0 align-middle" style="table-layout:fixed">
                     <colgroup><col style="width:130px"><col><col style="width:130px"><col style="width:40px"></colgroup>
