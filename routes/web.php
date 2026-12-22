@@ -75,6 +75,9 @@ Route::middleware('auth')->group(function () {
     // Pegawai = staff eUniversity (URL /pegawai, nama route staff.*)
     Route::get('pegawai/atasan', [StaffController::class, 'atasan'])->name('staff.atasan');
     Route::post('pegawai/atasan', [StaffController::class, 'aturAtasan'])->name('staff.atasan.simpan');
+    Route::post('pegawai/{staff}/biodata', [\App\Http\Controllers\BiodataSayaController::class, 'usul'])->name('staff.biodata.usul');
+    Route::post('pegawai/{staff}/biodata/terapkan', [\App\Http\Controllers\BiodataSayaController::class, 'terapkan'])->name('staff.biodata.terapkan');
+    Route::delete('pegawai/{staff}/biodata', [\App\Http\Controllers\BiodataSayaController::class, 'tolak'])->name('staff.biodata.tolak');
     Route::resource('pegawai', StaffController::class)->parameters(['pegawai' => 'staff'])->names('staff');
     // Dokumen pribadi pegawai (SK, KTP, NPWP, BPJS, ...) + pemantauan SK/kontrak yang akan habis
     Route::post('pegawai/{staff}/dokumen', [\App\Http\Controllers\DokumenPegawaiController::class, 'store'])->name('staff.dokumen.simpan');
