@@ -195,6 +195,8 @@ Route::middleware('auth')->group(function () {
         Route::put('master/{nip}', 'simpanMaster')->name('master.simpan');
         Route::get('pengaturan', 'pengaturan')->name('pengaturan');
         Route::put('pengaturan', 'simpanPengaturan')->name('pengaturan.simpan');
+        Route::put('pengaturan/pegawai/{nip}', 'simpanKhusus')->name('pengaturan.khusus');
+        Route::delete('pengaturan/pegawai/{nip}', 'hapusKhusus')->name('pengaturan.khusus.hapus');
     });
     // Alur SOP modul yang sedang disiapkan (promosi, mutasi, demosi, surat peringatan)
     Route::get('alur/{jenis}', [\App\Http\Controllers\AlurController::class, 'show'])->whereIn('jenis', array_keys(\App\Support\AlurSop::DATA))->name('alur.show');

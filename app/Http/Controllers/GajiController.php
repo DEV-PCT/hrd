@@ -176,10 +176,41 @@ class GajiController extends Controller
 
     // ---------- Pengaturan ----------
 
-    public function pengaturan()
+    public function pengaturan(Request $request)
     {
         $this->hrd();
-        return view('gaji.pengaturan', ['nilai' => collect(Gaji::ATURAN)->map(fn ($a, $k) => Gaji::aturan($k))]);
+        // Aturan khusus per pegawai: kunci gaji_{aturan}@{nip}
+        $khusus = Pengaturan::where('kunci', 'like', 'gaji\\_%@%')->pluck('nilai', 'kunci')
+            ->groupBy(fn ($v, $k) => substr($k, strrpos($k, '@') + 1), true)
+            ->map(fn ($g) => $g->mapWithKeys(fn ($v, $k) => [substr($k, 5, strrpos($k, '@') - 5) => (float) $v])->only(array_keys(Gaji::ATURAN)))
+            ->filter->isNotEmpty();
+        $pegawai = Staff::aktif()->whereNotNull('nip')->orderBy('nama')->get(['nip', 'nama', 'divisi', 'level'])->unique('nip')->keyBy('nip');
+        $nip = $request->query('nip');
+        return view('gaji.pengaturan', [
+            'nilai' => collect(Gaji::ATURAN)->map(fn ($a, $k) => Gaji::aturan($k)),
+            'khusus' => $khusus, 'pegawai' => $pegawai,
+            'pilih' => $nip && $pegawai->has($nip) ? $nip : null,
+        ]);
+    }
+
+    public function simpanKhusus(Request $request, string $nip)
+    {
+        $this->hrd();
+        abort_unless(Staff::where('nip', $nip)->exists(), 404);
+        $d = $request->validate(collect(Gaji::ATURAN)->map(fn () => ['nullable', 'numeric', 'min:0'])->all());
+        foreach (array_keys(Gaji::ATURAN) as $k) {
+            ($d[$k] ?? null) === null
+                ? Pengaturan::whereKey("gaji_$k@$nip")->delete()
+                : Pengaturan::simpan(["gaji_$k@$nip" => $d[$k]]);
+        }
+        return redirect()->route('gaji.pengaturan')->with('ok', 'Pengaturan khusus ' . Staff::where('nip', $nip)->value('nama') . ' disimpan. Berlaku saat periode dihitung (ulang).');
+    }
+
+    public function hapusKhusus(string $nip)
+    {
+        $this->hrd();
+        Pengaturan::where('kunci', 'like', 'gaji\\_%@' . str_replace(['%', '_'], ['\\%', '\\_'], $nip))->delete();
+        return redirect()->route('gaji.pengaturan')->with('ok', 'Pengaturan khusus dihapus; pegawai kembali memakai pengaturan umum.');
     }
 
     public function simpanPengaturan(Request $request)

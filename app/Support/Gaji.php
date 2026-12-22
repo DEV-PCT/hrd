@@ -29,9 +29,18 @@ class Gaji
         'tarif_checkin' => ['Potongan tidak check in/out per kejadian (Rp)', 25000, 'Jumlah kejadian diisi HRD per slip'],
     ];
 
-    public static function aturan(string $k): float
+    // Nilai aturan: khusus pegawai (kunci gaji_{k}@{nip}) bila ada, lalu pengaturan umum, lalu bawaan
+    public static function aturan(string $k, ?string $nip = null): float
     {
-        return (float) (Pengaturan::nilai("gaji_$k") ?? self::ATURAN[$k][1]);
+        $khusus = $nip ? Pengaturan::nilai("gaji_$k@$nip") : null;
+        return (float) ($khusus ?? Pengaturan::nilai("gaji_$k") ?? self::ATURAN[$k][1]);
+    }
+
+    /** Aturan khusus milik satu pegawai: [kunci => nilai] */
+    public static function aturanKhusus(string $nip): array
+    {
+        return Pengaturan::where('kunci', 'like', 'gaji\\_%@' . str_replace(['%', '_'], ['\\%', '\\_'], $nip))->pluck('nilai', 'kunci')
+            ->mapWithKeys(fn ($v, $kunci) => [substr($kunci, 5, strrpos($kunci, '@') - 5) => (float) $v])->only(array_keys(self::ATURAN))->all();
     }
 
     // Tarif efektif rata-rata PPh 21 (PP 58/2023): [batas atas penghasilan bruto sebulan, tarif %]
@@ -91,18 +100,18 @@ class Gaji
         if (!$dosen) return ['sks' => null, 'periode' => null, 'honor' => 0, 'kurang' => 0];
         $periodeAjar = Mengajar::where('dosen_api_id', $dosen->api_id)->orderByDesc('id')->value('periode');
         $sks = $periodeAjar ? (int) Mengajar::where('dosen_api_id', $dosen->api_id)->where('periode', $periodeAjar)->sum('sks') : 0;
-        $beban = (int) self::aturan('beban_sks');
-        return ['sks' => $sks, 'periode' => $periodeAjar, 'honor' => max(0, $sks - $beban) * (int) self::aturan('tarif_sks'),
-            'kurang' => max(0, $beban - $sks) * (int) self::aturan('tarif_kurang_sks')];
+        $beban = (int) self::aturan('beban_sks', $nip);
+        return ['sks' => $sks, 'periode' => $periodeAjar, 'honor' => max(0, $sks - $beban) * (int) self::aturan('tarif_sks', $nip),
+            'kurang' => max(0, $beban - $sks) * (int) self::aturan('tarif_kurang_sks', $nip)];
     }
 
     public static function hitungSlip(GajiSlip $slip, GajiPegawai $g, GajiPeriode $p): void
     {
         $isi = $slip->isian ?? [];
         $pokok = (int) $g->gaji_pokok;
-        $dasarBpjs = ($batas = (int) self::aturan('batas_upah_bpjs')) > 0 ? min($pokok, $batas) : $pokok;
-        $bpjsPerusahaan = $g->ikut_bpjs ? (int) round($dasarBpjs * self::aturan('bpjs_perusahaan') / 100) : 0;
-        $bpjsPegawai = $g->ikut_bpjs ? (int) round($dasarBpjs * self::aturan('bpjs_pegawai') / 100) : 0;
+        $dasarBpjs = ($batas = (int) self::aturan('batas_upah_bpjs', $slip->nip)) > 0 ? min($pokok, $batas) : $pokok;
+        $bpjsPerusahaan = $g->ikut_bpjs ? (int) round($dasarBpjs * self::aturan('bpjs_perusahaan', $slip->nip) / 100) : 0;
+        $bpjsPegawai = $g->ikut_bpjs ? (int) round($dasarBpjs * self::aturan('bpjs_pegawai', $slip->nip) / 100) : 0;
         $tunjangan = (int) ($isi['tunjangan_tidak_tetap'] ?? $g->tunjangan_tidak_tetap);
 
         // Mengajar (khusus dosen): SKS periode akademik terbaru dibanding beban wajib
@@ -112,10 +121,10 @@ class Gaji
 
         $menit = (int) \App\Models\Kehadiran::whereIn('staff_id', Staff::where('nip', $slip->nip)->pluck('id'))->where('tahun', $p->tahun)->where('bulan', $p->bulan)->sum('terlambat_menit');
         // Potongan berjenjang dari total menit terlambat sebulan: 1–30, 31–60, 61–90, >90 menit
-        $tarifTelat = match (true) { $menit <= 0 => 0, $menit <= 30 => self::aturan('telat_30'), $menit <= 60 => self::aturan('telat_60'),
-            $menit <= 90 => self::aturan('telat_90'), default => self::aturan('telat_lebih') };
+        $tarifTelat = match (true) { $menit <= 0 => 0, $menit <= 30 => self::aturan('telat_30', $slip->nip), $menit <= 60 => self::aturan('telat_60', $slip->nip),
+            $menit <= 90 => self::aturan('telat_90', $slip->nip), default => self::aturan('telat_lebih', $slip->nip) };
         $telat = isset($isi['keterlambatan']) ? (int) $isi['keterlambatan'] : (int) $tarifTelat;
-        $checkin = (int) ($isi['checkin_kali'] ?? 0) * (int) self::aturan('tarif_checkin');
+        $checkin = (int) ($isi['checkin_kali'] ?? 0) * (int) self::aturan('tarif_checkin', $slip->nip);
         $lain = (int) ($isi['potongan_lain'] ?? 0);
 
         $pendapatan = [
