@@ -6,7 +6,7 @@
         @csrf <input type="hidden" name="_method" value="POST">
         <div class="modal-header"><h6 class="modal-title mb-0">Tambah isian rapor</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body"><div class="row g-2 small">
-            <div class="col-md-4"><label class="form-label mb-0">Jenis</label><select name="jenis" class="form-select form-select-sm">@foreach ($C::JENIS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+            <div class="col-md-4"><label class="form-label mb-0">Jenis</label><select name="jenis" class="form-select form-select-sm">@foreach (Gate::allows('admin') ? $C::JENIS : $C::jenisPemilik() as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
             <div class="col-md-8"><label class="form-label mb-0">Judul / rencana *</label><input name="judul" class="form-control form-control-sm" required></div>
             <div class="col-md-3"><label class="form-label mb-0">Tahun</label><input name="tahun" class="form-control form-control-sm" placeholder="{{ now()->year }}"></div>
             <div class="col-md-3"><label class="form-label mb-0">Bulan</label><select name="bulan" class="form-select form-select-sm"><option value="">–</option>@foreach ($C::BULAN as $n => $b)<option value="{{ $n }}">{{ $b }}</option>@endforeach</select></div>

@@ -8,7 +8,7 @@
     $lihatTeguran = Gate::allows('admin') || $akun->dosen_id === $cDosen->id || ($cDosen->staff_id && \App\Models\Staff::akunSatuOrang($akun->staff_id)->contains($cDosen->staff_id));
     $roadmap = ($semua['roadmap'] ?? collect())->sortBy(fn ($x) => sprintf('%04d%02d', (int) $x->tahun, $x->bulan ?? 0));
     $tab = collect(['sertifikat', 'prestasi', 'publikasi', 'rekognisi', ...($lihatTeguran ? ['teguran', 'catatan'] : [])]);
-    $ubahRapor = Gate::allows('admin');
+    $ubahRapor = Gate::allows('admin') || $lihatTeguran; // HRD atau dosen/staf pemilik
     $bolehRapor = Gate::allows('admin') || \App\Support\Akses::bolehProdi($cDosen->program_studi) || $lihatTeguran;
 @endphp
 <div class="card">
@@ -35,7 +35,7 @@
             <tr>
                 <td class="ps-3 text-muted">{{ $x->bulan ? $C::BULAN[$x->bulan] : '' }} {{ $x->tahun }}</td>
                 <td>{{ $x->judul }}@if ($x->keterangan)<div class="text-muted">{{ \Illuminate\Support\Str::limit($x->keterangan, 140) }}</div>@endif</td>
-                <td class="pe-3 text-end">@if ($x->status)<span class="badge text-bg-{{ $x->status === 'Tercapai' ? 'success' : 'danger' }}">{{ $x->status }}</span>@elseif ($lewat)<span class="badge text-bg-warning">Belum dikonfirmasi</span>@else<span class="badge text-bg-light border">Rencana</span>@endif @if ($ubahRapor)<button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Ubah" data-isian="{{ json_encode($x->only('id', 'jenis', 'judul', 'tahun', 'bulan', 'sumber', 'status', 'keterangan', 'link')) }}"><i class="bi bi-pencil"></i></button><form method="post" action="{{ route('dashboard.dosen.capaian.hapus', $x) }}" class="d-inline" onsubmit="return confirm('Hapus?')">@csrf @method('delete')<button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Hapus"><i class="bi bi-x-lg"></i></button></form>@endif</td>
+                <td class="pe-3 text-end">@if ($x->status)<span class="badge text-bg-{{ $x->status === 'Tercapai' ? 'success' : 'danger' }}">{{ $x->status }}</span>@elseif ($lewat)<span class="badge text-bg-warning">Belum dikonfirmasi</span>@else<span class="badge text-bg-light border">Rencana</span>@endif @if ($ubahRapor && (Gate::allows('admin') || array_key_exists($x->jenis, $C::jenisPemilik())))<button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Ubah" data-isian="{{ json_encode($x->only('id', 'jenis', 'judul', 'tahun', 'bulan', 'sumber', 'status', 'keterangan', 'link')) }}"><i class="bi bi-pencil"></i></button><form method="post" action="{{ route('dashboard.dosen.capaian.hapus', $x) }}" class="d-inline" onsubmit="return confirm('Hapus?')">@csrf @method('delete')<button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Hapus"><i class="bi bi-x-lg"></i></button></form>@endif</td>
             </tr>
         @empty
             <tr><td colspan="3" class="ps-3 text-muted">Belum ada roadmap.</td></tr>
@@ -54,7 +54,7 @@
                             <td>{{ $x->judul }} @if ($x->kompetensi)<span class="badge text-bg-success">Kompetensi</span>@endif
                                 @if ($x->sumber || ($x->keterangan && !in_array($j, ['teguran', 'catatan'])))<div class="text-muted">{{ collect([$x->sumber, !in_array($j, ['teguran', 'catatan']) ? $x->keterangan : null])->filter()->join(' · ') }}</div>@endif</td>
                             <td class="text-end">@if ($x->status)<span class="badge text-bg-light border text-wrap">{{ $x->status }}</span>@endif</td>
-                            <td class="pe-3 text-end text-nowrap">@if ($x->link)<a href="{{ $x->link }}" target="_blank" rel="noopener" title="Buka tautan"><i class="bi bi-box-arrow-up-right"></i></a>@endif @if ($ubahRapor)<button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Ubah" data-isian="{{ json_encode($x->only('id', 'jenis', 'judul', 'tahun', 'bulan', 'sumber', 'status', 'keterangan', 'link')) }}"><i class="bi bi-pencil"></i></button><form method="post" action="{{ route('dashboard.dosen.capaian.hapus', $x) }}" class="d-inline" onsubmit="return confirm('Hapus?')">@csrf @method('delete')<button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Hapus"><i class="bi bi-x-lg"></i></button></form>@endif</td>
+                            <td class="pe-3 text-end text-nowrap">@if ($x->link)<a href="{{ $x->link }}" target="_blank" rel="noopener" title="Buka tautan"><i class="bi bi-box-arrow-up-right"></i></a>@endif @if ($ubahRapor && (Gate::allows('admin') || array_key_exists($x->jenis, $C::jenisPemilik())))<button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Ubah" data-isian="{{ json_encode($x->only('id', 'jenis', 'judul', 'tahun', 'bulan', 'sumber', 'status', 'keterangan', 'link')) }}"><i class="bi bi-pencil"></i></button><form method="post" action="{{ route('dashboard.dosen.capaian.hapus', $x) }}" class="d-inline" onsubmit="return confirm('Hapus?')">@csrf @method('delete')<button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Hapus"><i class="bi bi-x-lg"></i></button></form>@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="text-muted ps-3">Belum ada data.</td></tr>
@@ -72,7 +72,7 @@
         const tb = document.getElementById('tambahIsian{{ $cDosen->id }}');
         document.querySelectorAll('[data-bs-target^="#cap-"][data-bs-target$="-{{ $cDosen->id }}"]').forEach(b => b.addEventListener('shown.bs.tab', () => {
             const j = b.dataset.bsTarget.replace('#cap-', '').replace('-{{ $cDosen->id }}', '');
-            tb.dataset.isianBaru = j; tb.classList.toggle('d-none', !{!! json_encode(array_keys($C::JENIS)) !!}.includes(j));
+            tb.dataset.isianBaru = j; tb.classList.toggle('d-none', !{!! json_encode(array_keys(Gate::allows('admin') ? $C::JENIS : $C::jenisPemilik())) !!}.includes(j));
         }));
         const h = location.hash.slice(1), b = h && document.querySelector('[data-bs-target="#cap-' + h + '-{{ $cDosen->id }}"]');
         if (b) bootstrap.Tab.getOrCreateInstance(b).show();

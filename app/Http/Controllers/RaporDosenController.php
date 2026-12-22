@@ -58,15 +58,15 @@ class RaporDosenController extends Controller
             'bimbingan' => Bimbingan::where('dosen_id', $dosen->id)->orderByDesc('id_krs')->get()->groupBy('periode'),
             'pa' => $this->rincianPa($dosen),
             'diampu' => $dosen->api_id ? Mengajar::where('dosen_api_id', $dosen->api_id)->orderByDesc('id_krs')->orderBy('nama_mk')->get()->groupBy('periode') : collect(),
-            'bolehUbah' => $this->isAdmin(),
+            'bolehUbah' => $this->isAdmin() || $this->milikSaya($dosen),
         ]);
     }
 
     public function simpan(Request $r, Dosen $dosen)
     {
-        abort_unless($this->isAdmin(), 403);
+        abort_unless($this->isAdmin() || $this->milikSaya($dosen), 403);
         $d = $r->validate([
-            'jenis' => ['required', Rule::in(array_keys(CapaianDosen::JENIS))],
+            'jenis' => ['required', Rule::in($this->jenisBoleh())],
             'judul' => 'required|string|max:500', 'tahun' => 'nullable|string|max:40', 'bulan' => 'nullable|integer|min:1|max:12',
             'sumber' => 'nullable|string|max:255', 'status' => 'nullable|string|max:255', 'keterangan' => 'nullable|string|max:500', 'link' => 'nullable|url|max:500',
         ]);
@@ -77,9 +77,9 @@ class RaporDosenController extends Controller
     // Ubah isian rapor dari dialog per segmen
     public function ubah(Request $r, CapaianDosen $capaian)
     {
-        abort_unless($this->isAdmin(), 403);
+        $this->bolehUbahIsian($capaian);
         $d = $r->validate([
-            'jenis' => ['required', Rule::in(array_keys(CapaianDosen::JENIS))],
+            'jenis' => ['required', Rule::in($this->jenisBoleh())],
             'judul' => 'required|string|max:500', 'tahun' => 'nullable|string|max:40', 'bulan' => 'nullable|integer|min:1|max:12',
             'sumber' => 'nullable|string|max:255', 'status' => 'nullable|string|max:255', 'keterangan' => 'nullable|string|max:500', 'link' => 'nullable|url|max:500',
         ]);
@@ -90,14 +90,14 @@ class RaporDosenController extends Controller
     // Ubah status roadmap (Tercapai / Tidak Tercapai) tanpa form panjang
     public function status(Request $r, CapaianDosen $capaian)
     {
-        abort_unless($this->isAdmin(), 403);
+        $this->bolehUbahIsian($capaian);
         $capaian->update($r->validate(['status' => 'nullable|in:Tercapai,Tidak Tercapai']));
         return redirect()->to(strtok(url()->previous(), '#') . '#' . $capaian->jenis);
     }
 
     public function hapus(CapaianDosen $capaian)
     {
-        abort_unless($this->isAdmin(), 403);
+        $this->bolehUbahIsian($capaian);
         $capaian->delete();
         return redirect()->to(strtok(url()->previous(), '#') . '#' . $capaian->jenis)->with('ok', 'Dihapus.');
     }
@@ -127,6 +127,17 @@ class RaporDosenController extends Controller
     private function bolehSemua(): bool
     {
         return Akses::dashboardDosen();
+    }
+
+    // HRD: semua jenis; dosen/staf pemilik: semua kecuali teguran & catatan pengembangan
+    private function jenisBoleh(): array
+    {
+        return array_keys($this->isAdmin() ? CapaianDosen::JENIS : CapaianDosen::jenisPemilik());
+    }
+
+    private function bolehUbahIsian(CapaianDosen $c): void
+    {
+        abort_unless($this->isAdmin() || ($this->milikSaya(Dosen::findOrFail($c->dosen_id)) && array_key_exists($c->jenis, CapaianDosen::jenisPemilik())), 403);
     }
 
     private function milikSaya(Dosen $d): bool
