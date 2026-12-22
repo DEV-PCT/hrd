@@ -224,7 +224,7 @@
         $prMenu ? ['promosi.index', 'promosi.*', 'graph-up-arrow', 'Promosi Pegawai', 'badge' => $prBadge] : null,
         $prFitur && !$admin && ($prMenu || \App\Models\Pejabat::peranDari($akunSaya)->contains('warek2')) ? ['mutasi.index', 'mutasi.*', 'arrow-left-right', 'Mutasi Pegawai', 'badge' => $mutBadge] : null,
         $prMenu ? ['demosi.index', 'demosi.*', 'graph-down-arrow', 'Demosi Pegawai', 'badge' => $demBadge] : null,
-        $prFitur && !$admin ? ['pemberhentian.index', 'pemberhentian.*', 'box-arrow-right', 'Pengunduran Diri', 'badge' => $phkBadge] : null,
+        $prMenu ? ['pemberhentian.index', 'pemberhentian.*', 'box-arrow-right', 'Pemberhentian', 'badge' => $phkBadge] : null,
         $spMenu ? ['peringatan.index', 'peringatan.*', 'exclamation-octagon', 'Surat Peringatan', 'badge' => $spBadge] : null,
         $admin ? ['grup', 'grupLaporan', 'Laporan', 'file-earmark-bar-graph', 'laporan.index', \App\Support\Menu::laporan()] : null,
         $admin ? ['grup', 'grupPengaturan', 'Pengaturan', 'gear', 'pengaturan.index', \App\Support\Menu::pengaturan()] : null,

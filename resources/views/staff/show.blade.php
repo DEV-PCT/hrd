@@ -6,6 +6,9 @@
 @endsection
 
 @section('actions')
+    @if (!Gate::allows('admin') && \App\Models\Staff::akunSatuOrang(auth()->user()->staff_id)->contains($staff->id) && Route::has('pemberhentian.index'))
+        <a href="{{ route('pemberhentian.index') }}" class="small text-muted text-decoration-none me-2 align-self-center"><i class="bi bi-box-arrow-right me-1"></i>Pengunduran diri</a>
+    @endif
     @if (Gate::allows('admin'))<a href="{{ route('staff.edit', $staff) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Ubah Data</a>@endif
 @endsection
 
