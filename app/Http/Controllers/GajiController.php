@@ -169,7 +169,8 @@ class GajiController extends Controller
             'gaji_pokok' => ['required', 'integer', 'min:0'], 'tunjangan_tidak_tetap' => ['nullable', 'integer', 'min:0'],
             'ptkp' => ['required', Rule::in(GajiPegawai::PTKP)], 'catatan' => ['nullable', 'string', 'max:255'],
         ]);
-        GajiPegawai::updateOrCreate(['nip' => $nip], $d + ['tunjangan_tidak_tetap' => 0, 'ikut_bpjs' => $request->boolean('ikut_bpjs'), 'aktif' => $request->boolean('aktif')]);
+        $d['tunjangan_tidak_tetap'] ??= 0; // kolom tidak boleh null; kosong = 0
+        GajiPegawai::updateOrCreate(['nip' => $nip], $d + ['ikut_bpjs' => $request->boolean('ikut_bpjs'), 'aktif' => $request->boolean('aktif')]);
         return back()->with('ok', 'Master gaji disimpan.');
     }
 
