@@ -71,7 +71,7 @@ class RaporDosenController extends Controller
             'sumber' => 'nullable|string|max:255', 'status' => 'nullable|string|max:255', 'keterangan' => 'nullable|string|max:500', 'link' => 'nullable|url|max:500',
         ]);
         $dosen->hasMany(CapaianDosen::class)->create($d);
-        return redirect()->to(route('dashboard.dosen.rapor', $dosen) . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' ditambahkan.');
+        return redirect()->to(strtok(url()->previous(), '#') . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' ditambahkan.');
     }
 
     // Ubah isian rapor dari dialog per segmen
@@ -84,7 +84,7 @@ class RaporDosenController extends Controller
             'sumber' => 'nullable|string|max:255', 'status' => 'nullable|string|max:255', 'keterangan' => 'nullable|string|max:500', 'link' => 'nullable|url|max:500',
         ]);
         $capaian->update($d);
-        return redirect()->to(route('dashboard.dosen.rapor', $capaian->dosen_id) . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' diperbarui.');
+        return redirect()->to(strtok(url()->previous(), '#') . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' diperbarui.');
     }
 
     // Ubah status roadmap (Tercapai / Tidak Tercapai) tanpa form panjang
@@ -92,14 +92,14 @@ class RaporDosenController extends Controller
     {
         abort_unless($this->isAdmin(), 403);
         $capaian->update($r->validate(['status' => 'nullable|in:Tercapai,Tidak Tercapai']));
-        return redirect()->to(route('dashboard.dosen.rapor', $capaian->dosen_id) . '#' . $capaian->jenis);
+        return redirect()->to(strtok(url()->previous(), '#') . '#' . $capaian->jenis);
     }
 
     public function hapus(CapaianDosen $capaian)
     {
         abort_unless($this->isAdmin(), 403);
         $capaian->delete();
-        return redirect()->to(route('dashboard.dosen.rapor', $capaian->dosen_id) . '#' . $capaian->jenis)->with('ok', 'Dihapus.');
+        return redirect()->to(strtok(url()->previous(), '#') . '#' . $capaian->jenis)->with('ok', 'Dihapus.');
     }
 
     /**
