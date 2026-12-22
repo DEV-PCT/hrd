@@ -69,9 +69,9 @@
         <tbody>
         @forelse ($dosen as $d)
             <tr>
-                <td><a href="{{ route('dosen.show', $d->model) }}" class="text-decoration-none">{{ $d->model->nama }}</a></td>
+                <td><a href="{{ Gate::allows('admin') ? route('dosen.show', $d->model) : route('dashboard.dosen.rapor', $d->model) }}" class="text-decoration-none">{{ $d->model->nama }}</a></td>
                 @unless ($prodi)<td>{{ $d->prodi }}</td>@endunless
-                <td class="text-nowrap">{{ ($d->model->tmt_dosen ?? $d->model->mulai_kerja)?->format('d/m/Y') ?? '-' }}<br><small class="text-muted">{{ $d->masa !== null ? $d->masa . ' th' : '' }}</small></td>
+                <td class="text-nowrap">{{ ($d->model->tmt_dosen ?? $d->model->mulai_kerja)?->format('d/m/Y') ?? '-' }}<br><small class="text-muted">{{ is_numeric($d->masa) ? number_format($d->masa, 1, ',', '') . ' th' : '' }}</small></td>
                 <td>{{ $d->jafung }}</td>
                 <td class="text-nowrap">{{ $d->model->tmt_jabfung?->format('d/m/Y') ?? '-' }}</td>
                 <td>@if ($d->seharusnya !== null)
