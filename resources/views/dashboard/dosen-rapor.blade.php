@@ -113,7 +113,7 @@
                 @forelse ($roadmap as $x)
                     @php($lewat = (int) $x->tahun < now()->year || ((int) $x->tahun === now()->year && $x->bulan && $x->bulan < now()->month))
                     <li class="list-group-item d-flex gap-3 align-items-start">
-                        <div class="text-nowrap text-muted" style="width:96px">{{ $x->bulan ? $C::BULAN[$x->bulan] : '' }} {{ $x->tahun }}</div>
+                        <div class="text-nowrap text-muted" style="width:96px">{{ $C::BULAN[$x->bulan] ?? '' }} {{ $x->tahun }}</div>
                         <div class="flex-grow-1">{{ $x->judul }}@if ($x->sumber) <span class="text-muted">· {{ $x->sumber }}</span>@endif
                             @if ($x->keterangan)<div class="text-muted">{{ $x->keterangan }}</div>@endif</div>
                         <div class="text-nowrap">

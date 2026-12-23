@@ -33,7 +33,7 @@
         @forelse ($roadmap as $x)
             @php($lewat = (int) $x->tahun < now()->year || ((int) $x->tahun === now()->year && $x->bulan && $x->bulan < now()->month))
             <tr>
-                <td class="ps-3 text-muted">{{ $x->bulan ? $C::BULAN[$x->bulan] : '' }} {{ $x->tahun }}</td>
+                <td class="ps-3 text-muted">{{ $C::BULAN[$x->bulan] ?? '' }} {{ $x->tahun }}</td>
                 <td>{{ $x->judul }}@if ($x->keterangan)<div class="text-muted">{{ \Illuminate\Support\Str::limit($x->keterangan, 140) }}</div>@endif</td>
                 <td class="pe-3 text-end">@if ($x->status)<span class="badge text-bg-{{ $x->status === 'Tercapai' ? 'success' : 'danger' }}">{{ $x->status }}</span>@elseif ($lewat)<span class="badge text-bg-warning">Belum dikonfirmasi</span>@else<span class="badge text-bg-light border">Rencana</span>@endif @if ($ubahRapor && (Gate::allows('admin') || array_key_exists($x->jenis, $C::jenisPemilik())))<button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Ubah" data-isian="{{ json_encode($x->only('id', 'jenis', 'judul', 'tahun', 'bulan', 'sumber', 'status', 'keterangan', 'link')) }}"><i class="bi bi-pencil"></i></button><form method="post" action="{{ route('dashboard.dosen.capaian.hapus', $x) }}" class="d-inline" onsubmit="return confirm('Hapus?')">@csrf @method('delete')<button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Hapus"><i class="bi bi-x-lg"></i></button></form>@endif</td>
             </tr>
