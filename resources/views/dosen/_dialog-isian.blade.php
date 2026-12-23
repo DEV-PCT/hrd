@@ -29,8 +29,9 @@
         judul.textContent = (baru ? 'Tambah ' : 'Ubah ') + f.elements.jenis.selectedOptions[0].text;
         bootstrap.Modal.getOrCreateInstance(el).show();
     };
-    document.addEventListener('click', e => {
-        const t = e.target.closest('[data-isian-baru],[data-isian]');
+    // Pasang di #halaman (bukan document): elemen ini diganti hrd.js saat pindah halaman, jadi listener & dialog lama ikut hilang
+    document.getElementById('halaman').addEventListener('click', e => {
+        const t = e.target.closest('button[data-isian-baru],button[data-isian]');
         if (!t) return;
         t.dataset.isianBaru ? buka({ jenis: t.dataset.isianBaru }, true) : buka(JSON.parse(t.dataset.isian), false);
     });
