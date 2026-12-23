@@ -7,6 +7,7 @@ use App\Models\Dosen;
 use App\Models\Kehadiran;
 use App\Models\Pejabat;
 use App\Models\Staff;
+use App\Support\Kelengkapan;
 use Illuminate\Http\Request;
 
 // Dashboard SDM (pengganti spreadsheet "Data Keterlambatan", "Data Kehadiran", "Turn over"):
@@ -26,7 +27,7 @@ class DashboardPegawaiController extends Controller
 
     public function __invoke(Request $r)
     {
-        $tab = in_array($r->tab, ['ringkasan', 'kehadiran', 'turnover', 'disc']) ? $r->tab : 'ringkasan';
+        $tab = in_array($r->tab, ['ringkasan', 'kelengkapan', 'kehadiran', 'turnover', 'disc']) ? $r->tab : 'ringkasan';
         $tahun = $r->integer('tahun') ?: (int) (Kehadiran::max('tahun') ?? now()->year);
         $orang = $this->orang(Staff::aktif());
         $kelompok = $r->kelompok && $orang->contains('kelompok', $r->kelompok) ? $r->kelompok : null;
@@ -40,6 +41,7 @@ class DashboardPegawaiController extends Controller
         ] + match ($tab) {
             'kehadiran' => $this->kehadiran($orang, $tahun, $kelompok),
             'ringkasan' => app(DashboardController::class)->ringkasan(),
+            'kelengkapan' => $this->kelengkapan($r, $orang, $kelompok),
             'turnover' => $this->turnover(),
             'disc' => $this->disc($r),
         });
@@ -79,6 +81,23 @@ class DashboardPegawaiController extends Controller
             ->orderBy('aktif')->get()->mapWithKeys(fn ($d) => [$nipPerId[$d->staff_id] => $d->program_studi]); // aktif menimpa nonaktif
         return $staff->map(fn ($s) => (object) ['id' => $s->id, 'nip' => $s->nip, 'nama' => $s->nama, 'divisi' => $s->divisi, 'model' => $s,
             'kelompok' => $prodi[$s->nip] ?? self::TENDIK])->values();
+    }
+
+    // Siapa yang sudah / belum mengisi data (dokumen wajib & riwayat pendidikan)
+    private function kelengkapan(Request $r, $orang, ?string $kelompok): array
+    {
+        $rekap = Kelengkapan::rekap($orang->pluck('nip'));
+        $semua = $orang->when($kelompok, fn ($c) => $c->where('kelompok', $kelompok))->each(fn ($o) => $o->data = $rekap[$o->nip]);
+        $isi = array_key_exists((string) $r->isi, Kelengkapan::STATUS) ? $r->isi : null;
+        // Yang paling sedikit terisi di atas
+        $baris = $semua->when($isi, fn ($c) => $c->filter(fn ($o) => $o->data->status === $isi))->sortBy(fn ($o) => [$o->data->isi, $o->nama])->values();
+        $teks = collect(Kelengkapan::STATUS)->map(function ($label, $k) use ($baris) {
+            $g = $baris->filter(fn ($o) => $o->data->status === $k)->values();
+            return $g->isEmpty() ? null : "{$label} ({$g->count()} orang):\n" . $g->map(fn ($o, $i) => ($i + 1) . ". {$o->nama}"
+                . ($k === 'sebagian' ? ' - kurang: ' . implode(', ', $o->data->kurang) : ''))->join("\n");
+        })->filter()->prepend('Kelengkapan data HRD per ' . now()->translatedFormat('d M Y') . ($kelompok ? " - {$kelompok}" : ''))->join("\n\n");
+
+        return ['isi' => $isi, 'baris' => $baris, 'jumlah' => $semua->countBy(fn ($o) => $o->data->status), 'teks' => $teks];
     }
 
     private function kehadiran($orang, int $tahun, ?string $kelompok): array

@@ -24,6 +24,8 @@ class DashboardController extends Controller
         $hitung = fn ($q, $kolom, $kosong, $isi = '*') => $q->selectRaw("coalesce($kolom, '$kosong') k, count($isi) c")
             ->groupBy('k')->orderByDesc('c')->toBase()->pluck('c', 'k');
 
+        $belumLengkap = \App\Support\Kelengkapan::rekap(Staff::aktif()->whereNotNull('nip')->where('nip', '!=', '')->pluck('nip'))->where('status', '!=', 'lengkap')->count();
+
         return [
             'kartu' => [
                 ['Pegawai aktif', Staff::jumlahOrang(Staff::aktif()), 'people', route('staff.index'), ''],
@@ -33,6 +35,7 @@ class DashboardController extends Controller
             // [label, jumlah, url, keterangan]; yang perlu dikerjakan tampil di atas
             'tindakan' => collect([
                 ['Pegawai aktif belum punya atasan', Staff::jumlahOrang(Staff::aktif()->whereNull('atasan_id')), route('staff.index', ['atasan' => 'kosong']), 'Atur atasan agar alur persetujuan berjalan'],
+                ['Pegawai belum melengkapi data', $belumLengkap, route('dashboard.pegawai', ['tab' => 'kelengkapan']), 'Lihat siapa yang sudah dan belum isi'],
                 ['Kontrak berakhir dalam 2 bulan', Staff::aktif()->whereBetween('kontrak_berakhir', [today(), today()->addDays(60)])->count(), route('staff.index'), 'Perpanjang atau siapkan pengganti'],
                 ...(\App\Support\Fitur::dokumen() ? [['SK jabatan / kontrak habis ≤ 2 bulan', \App\Models\DokumenPegawai::akanHabis()->count(), route('dokumen.pantau'), 'Siapkan SK / kontrak baru']] : []),
                 ['Pengajuan menunggu HRD lebih dari 3 hari', Pengajuan::tugas($this->myStaffIds(), true)->where('updated_at', '<', now()->subDays(3))->count(), route('pengajuan.index', ['tab' => 'tugas']), 'Segera diproses'],

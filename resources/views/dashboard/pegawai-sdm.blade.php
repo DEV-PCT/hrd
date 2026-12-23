@@ -12,13 +12,15 @@
 
 @section('content')
 <ul class="nav nav-tabs mb-0">
-    @foreach (['ringkasan' => 'Ringkasan', 'kehadiran' => 'Kehadiran & Keterlambatan', 'turnover' => 'Turn Over', 'disc' => 'Peta Karakter (DISC)'] as $k => $l)
+    @foreach (['ringkasan' => 'Ringkasan', 'kelengkapan' => 'Kelengkapan Data', 'kehadiran' => 'Kehadiran & Keterlambatan', 'turnover' => 'Turn Over', 'disc' => 'Peta Karakter (DISC)'] as $k => $l)
         <li class="nav-item"><a class="nav-link {{ $tab === $k ? 'active' : '' }}" href="{{ route('dashboard.pegawai', ['tab' => $k, 'tahun' => $tahun]) }}">{{ $l }}</a></li>
     @endforeach
 </ul>
 
 @if ($tab === 'ringkasan')
 <div class="mt-3">@include('dashboard._ringkasan')</div>
+@elseif ($tab === 'kelengkapan')
+<div class="mt-3">@include('dashboard._kelengkapan')</div>
 @else
 <div class="card border-top-0 rounded-top-0 mb-3">
     @if ($tab === 'kehadiran')
