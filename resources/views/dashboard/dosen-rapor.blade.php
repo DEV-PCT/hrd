@@ -113,7 +113,7 @@
                 @forelse ($roadmap as $x)
                     @php($lewat = (int) $x->tahun < now()->year || ((int) $x->tahun === now()->year && $x->bulan && $x->bulan < now()->month))
                     <li class="list-group-item d-flex gap-3 align-items-start">
-                        <div class="text-nowrap text-muted" style="width:96px">{{ $C::BULAN[$x->bulan] ?? '' }} {{ $x->tahun }}</div>
+                        <div class="text-nowrap text-muted" style="width:96px">{{ $x->waktu }}</div>
                         <div class="flex-grow-1">{{ $x->judul }}@if ($x->sumber) <span class="text-muted">· {{ $x->sumber }}</span>@endif
                             @if ($x->keterangan)<div class="text-muted">{{ $x->keterangan }}</div>@endif</div>
                         <div class="text-nowrap">
@@ -138,7 +138,7 @@
 
         {{-- Sertifikat, prestasi, publikasi, rekognisi --}}
         @foreach (['sertifikat', 'prestasi', 'publikasi', 'rekognisi'] as $jenis)
-            @php($daftar = ($capaian[$jenis] ?? collect())->sortByDesc('tahun'))
+            @php($daftar = ($capaian[$jenis] ?? collect())->sortByDesc('urut'))
             <div class="tab-pane fade" id="tab-{{ $jenis }}" role="tabpanel">
                 <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom"><span></span>
                     <span class="d-flex gap-2 align-items-center">@if ($jenis === 'sertifikat')<small class="text-muted">{{ $daftar->filter->kompetensi->count() }} sertifikat kompetensi (BNSP/LSP)</small>@endif
@@ -147,7 +147,7 @@
                 <table class="table table-sm small mb-0 align-middle">
                     @forelse ($daftar as $x)
                         <tr>
-                            <td class="text-nowrap text-muted" style="width:96px">{{ $x->tahun }}</td>
+                            <td class="text-muted" style="width:130px">{{ $x->waktu }}</td>
                             <td>{{ $x->judul }} @if ($x->kompetensi)<span class="badge text-bg-success">Kompetensi</span>@endif
                                 @if ($x->sumber || $x->keterangan)<div class="text-muted">{{ collect([$x->sumber, $x->keterangan])->filter()->join(' · ') }}</div>@endif</td>
                             <td class="text-nowrap">@if ($x->status)<span class="badge text-bg-light">{{ $x->status }}</span>@endif</td>

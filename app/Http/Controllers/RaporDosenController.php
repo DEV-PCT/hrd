@@ -67,9 +67,9 @@ class RaporDosenController extends Controller
         abort_unless($this->isAdmin() || $this->milikSaya($dosen), 403);
         $d = $r->validate([
             'jenis' => ['required', Rule::in($this->jenisBoleh())],
-            'judul' => 'required|string|max:500', 'tahun' => 'nullable|string|max:40', 'bulan' => 'nullable|integer|min:1|max:12',
+            'judul' => 'required|string|max:500', 'tahun' => $this->aturanTahun($r, true), 'bulan' => 'nullable|integer|min:1|max:12',
             'sumber' => 'nullable|string|max:255', 'status' => 'nullable|string|max:255', 'keterangan' => 'nullable|string|max:500', 'link' => 'nullable|url|max:500',
-        ]);
+        ], ['tahun.regex' => 'Tahun roadmap diisi 4 angka, mis. 2027.'], ['tahun' => $r->jenis === 'roadmap' ? 'tahun' : 'tanggal']);
         $dosen->hasMany(CapaianDosen::class)->create($d);
         return redirect()->to(strtok(url()->previous(), '#') . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' ditambahkan.');
     }
@@ -80,9 +80,9 @@ class RaporDosenController extends Controller
         $this->bolehUbahIsian($capaian);
         $d = $r->validate([
             'jenis' => ['required', Rule::in($this->jenisBoleh())],
-            'judul' => 'required|string|max:500', 'tahun' => 'nullable|string|max:40', 'bulan' => 'nullable|integer|min:1|max:12',
+            'judul' => 'required|string|max:500', 'tahun' => $this->aturanTahun($r, false), 'bulan' => 'nullable|integer|min:1|max:12',
             'sumber' => 'nullable|string|max:255', 'status' => 'nullable|string|max:255', 'keterangan' => 'nullable|string|max:500', 'link' => 'nullable|url|max:500',
-        ]);
+        ], ['tahun.regex' => 'Tahun roadmap diisi 4 angka, mis. 2027.'], ['tahun' => $r->jenis === 'roadmap' ? 'tahun' : 'tanggal']);
         $capaian->update($d);
         return redirect()->to(strtok(url()->previous(), '#') . '#' . $d['jenis'])->with('ok', CapaianDosen::JENIS[$d['jenis']] . ' diperbarui.');
     }
@@ -127,6 +127,12 @@ class RaporDosenController extends Controller
     private function bolehSemua(): bool
     {
         return Akses::dashboardDosen();
+    }
+
+    // Roadmap: tahun 4 angka (dipakai menghitung lewat target). Lainnya: tahun atau tanggal bebas; isian lama tanpa tanggal tetap bisa diubah
+    private function aturanTahun(Request $r, bool $baru): array
+    {
+        return $r->jenis === 'roadmap' ? ['required', 'regex:/^\d{4}$/'] : [$baru ? 'required' : 'nullable', 'string', 'max:40'];
     }
 
     // HRD: semua jenis; dosen/staf pemilik: semua kecuali teguran & catatan pengembangan

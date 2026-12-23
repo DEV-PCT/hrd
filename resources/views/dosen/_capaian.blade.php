@@ -33,7 +33,7 @@
         @forelse ($roadmap as $x)
             @php($lewat = (int) $x->tahun < now()->year || ((int) $x->tahun === now()->year && $x->bulan && $x->bulan < now()->month))
             <tr>
-                <td class="ps-3 text-muted">{{ $C::BULAN[$x->bulan] ?? '' }} {{ $x->tahun }}</td>
+                <td class="ps-3 text-muted">{{ $x->waktu }}</td>
                 <td>{{ $x->judul }}@if ($x->keterangan)<div class="text-muted">{{ \Illuminate\Support\Str::limit($x->keterangan, 140) }}</div>@endif</td>
                 <td class="pe-3 text-end">@if ($x->status)<span class="badge text-bg-{{ $x->status === 'Tercapai' ? 'success' : 'danger' }}">{{ $x->status }}</span>@elseif ($lewat)<span class="badge text-bg-warning">Belum dikonfirmasi</span>@else<span class="badge text-bg-light border">Rencana</span>@endif @if ($ubahRapor && (Gate::allows('admin') || array_key_exists($x->jenis, $C::jenisPemilik())))<button type="button" class="btn btn-sm btn-link p-0 ms-1" title="Ubah" data-isian="{{ json_encode($x->only('id', 'jenis', 'judul', 'tahun', 'bulan', 'sumber', 'status', 'keterangan', 'link')) }}"><i class="bi bi-pencil"></i></button><form method="post" action="{{ route('dashboard.dosen.capaian.hapus', $x) }}" class="d-inline" onsubmit="return confirm('Hapus?')">@csrf @method('delete')<button class="btn btn-sm btn-link text-danger p-0 ms-1" title="Hapus"><i class="bi bi-x-lg"></i></button></form>@endif</td>
             </tr>
@@ -43,14 +43,14 @@
     </table>
         </div>
         @foreach ($tab as $j)
-            @php($daftar = ($semua[$j] ?? collect())->sortByDesc(fn ($x) => (string) $x->tahun))
+            @php($daftar = ($semua[$j] ?? collect())->sortByDesc('urut'))
             <div class="tab-pane" id="cap-{{ $j }}-{{ $cDosen->id }}">
                 <div class="table-responsive" style="max-height:320px">
                 <table class="table table-sm small mb-0 align-middle" style="table-layout:fixed">
                     <colgroup><col style="width:130px"><col><col style="width:130px"><col style="width:{{ $ubahRapor ? 90 : 40 }}px"></colgroup>
                     @forelse ($daftar as $x)
                         <tr>
-                            <td class="ps-3 text-muted">{{ $x->tahun }}</td>
+                            <td class="ps-3 text-muted">{{ $x->waktu }}</td>
                             <td>{{ $x->judul }} @if ($x->kompetensi)<span class="badge text-bg-success">Kompetensi</span>@endif
                                 @if ($x->sumber || ($x->keterangan && !in_array($j, ['teguran', 'catatan'])))<div class="text-muted">{{ collect([$x->sumber, !in_array($j, ['teguran', 'catatan']) ? $x->keterangan : null])->filter()->join(' · ') }}</div>@endif</td>
                             <td class="text-end">@if ($x->status)<span class="badge text-bg-light border text-wrap">{{ $x->status }}</span>@endif</td>
