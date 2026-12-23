@@ -30,12 +30,14 @@ class DokumenPegawaiController extends Controller
         abort_unless($staff->nip, 422, 'Pegawai ini belum punya NIP, dokumen belum bisa disimpan.');
         $jenis = JenisDokumen::where('aktif', true)->findOrFail($request->jenis_dokumen_id);
 
+        // PKWTT / pegawai tetap: dokumen dipantau tanpa tanggal akhir (berlaku_sampai kosong)
+        $tanpaBatas = $jenis->pantau_berlaku && $request->boolean('tanpa_batas');
         $data = $request->validate([
             'jenis_dokumen_id' => ['required'],
             'berkas' => ['required', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx'],
             'nomor' => ['nullable', 'string', 'max:100'],
             'berlaku_mulai' => ['nullable', 'date'],
-            'berlaku_sampai' => [$jenis->pantau_berlaku ? 'required' : 'nullable', 'date', 'after_or_equal:berlaku_mulai'],
+            'berlaku_sampai' => $tanpaBatas ? ['exclude'] : [$jenis->pantau_berlaku ? 'required' : 'nullable', 'date', 'after_or_equal:berlaku_mulai'],
             'catatan' => ['nullable', 'string', 'max:255'],
         ], [], ['berkas' => 'berkas', 'berlaku_sampai' => 'berlaku sampai', 'berlaku_mulai' => 'berlaku mulai']);
 

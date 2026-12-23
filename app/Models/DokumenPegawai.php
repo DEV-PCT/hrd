@@ -30,6 +30,12 @@ class DokumenPegawai extends Model
         return Staff::utama($this->nip);
     }
 
+    // Dokumen dipantau tanpa tanggal akhir: PKWTT / pegawai tetap
+    public function tanpaBatas(): bool
+    {
+        return !$this->berlaku_sampai && (bool) $this->jenis?->pantau_berlaku;
+    }
+
     // 'habis' | 'segera' (≤ 60 hari) | 'berlaku' | null (tidak dipantau / tanpa tanggal)
     public function statusBerlaku(): ?string
     {
@@ -40,18 +46,21 @@ class DokumenPegawai extends Model
 
     /**
      * Dokumen terbaru per orang & jenis yang dipantau, yang sudah habis atau habis ≤ 60 hari lagi.
-     * Dokumen lama yang sudah diganti dokumen baru (berlaku_sampai lebih jauh) tidak dihitung.
+     * Dokumen lama yang sudah diganti dokumen baru (berlaku_sampai lebih jauh) tidak dihitung,
+     * begitu juga bila sesudahnya diunggah dokumen tanpa batas waktu (PKWTT).
      */
     public static function akanHabis(): \Illuminate\Support\Collection
     {
         return static::with('jenis')
             ->whereHas('jenis', fn ($q) => $q->where('aktif', true)->where('pantau_berlaku', true))
-            ->whereNotNull('berlaku_sampai')
             ->whereIn('nip', Staff::aktif()->whereNotNull('nip')->select('nip'))
             ->get()
             ->groupBy(fn ($d) => $d->nip . '|' . $d->jenis_dokumen_id)
-            ->map(fn ($g) => $g->sortByDesc('berlaku_sampai')->first())
-            ->filter(fn ($d) => $d->berlaku_sampai->lte(today()->addDays(self::PERINGATAN_HARI)))
+            ->map(function ($g) {
+                $akhir = $g->whereNotNull('berlaku_sampai')->sortByDesc('berlaku_sampai')->first();
+                return $akhir && $g->whereNull('berlaku_sampai')->max('id') > $akhir->id ? null : $akhir;
+            })
+            ->filter(fn ($d) => $d && $d->berlaku_sampai->lte(today()->addDays(self::PERINGATAN_HARI)))
             ->sortBy('berlaku_sampai')->values();
     }
 }

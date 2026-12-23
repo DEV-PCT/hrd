@@ -32,6 +32,8 @@
                         @if ($d->berlaku_sampai)
                             <span class="badge text-bg-{{ ['habis' => 'danger', 'segera' => 'warning', 'berlaku' => 'light'][$st] }} {{ $st === 'berlaku' ? 'border' : '' }}">
                                 {{ $st === 'habis' ? 'Habis' : 's.d.' }} {{ $d->berlaku_sampai->translatedFormat('d M Y') }}</span>
+                        @elseif ($d->tanpaBatas())
+                            <span class="badge text-bg-light border">Tanpa batas waktu</span>
                         @endif
                         @if (!$loop->first)<span class="text-muted">(lama)</span>@endif
                         @can('admin')
@@ -63,8 +65,11 @@
                 <input name="nomor" class="form-control" maxlength="100" placeholder="NIK / NPWP / No. SK / No. BPJS"></div>
             <div class="row g-2 mb-3 d-none" data-isian="pantau">
                 <div class="col-6"><label class="form-label">Berlaku mulai</label><input type="date" name="berlaku_mulai" class="form-control"></div>
-                <div class="col-6"><label class="form-label">Berlaku sampai *</label><input type="date" name="berlaku_sampai" class="form-control"></div>
-                <div class="col-12 form-text">Diingatkan di dashboard 2 bulan sebelum tanggal ini.</div>
+                <div class="col-6"><label class="form-label">Berlaku sampai <span data-tanda-sampai>*</span></label><input type="date" name="berlaku_sampai" class="form-control"></div>
+                <div class="col-12"><div class="form-check">
+                    <input type="checkbox" class="form-check-input" name="tanpa_batas" value="1" id="dokTanpaBatas" onchange="aturBatasDokumen(this.closest('.modal'))">
+                    <label class="form-check-label" for="dokTanpaBatas">Tanpa batas waktu (PKWTT / pegawai tetap)</label></div></div>
+                <div class="col-12 form-text" data-info-sampai>Diingatkan di dashboard 2 bulan sebelum tanggal ini.</div>
             </div>
             <div><label class="form-label">Catatan</label><input name="catatan" class="form-control" maxlength="255"></div>
         </div>
@@ -77,7 +82,18 @@
         m.querySelector('[data-isian=nomor]').classList.toggle('d-none', o?.dataset.nomor !== '1');
         const pantau = o?.dataset.pantau === '1';
         m.querySelector('[data-isian=pantau]').classList.toggle('d-none', !pantau);
-        m.querySelector('[name=berlaku_sampai]').required = pantau;
+        if (!pantau) m.querySelector('[name=tanpa_batas]').checked = false;
+        aturBatasDokumen(m);
+    }
+    // PKWTT tidak punya tanggal akhir: isian "Berlaku sampai" dikosongkan & dikunci
+    function aturBatasDokumen(m) {
+        const pantau = m.querySelector('[name=jenis_dokumen_id]').selectedOptions[0]?.dataset.pantau === '1';
+        const bebas = m.querySelector('[name=tanpa_batas]').checked, sampai = m.querySelector('[name=berlaku_sampai]');
+        if (bebas) sampai.value = '';
+        sampai.disabled = bebas;
+        sampai.required = pantau && !bebas;
+        m.querySelector('[data-tanda-sampai]').classList.toggle('d-none', bebas);
+        m.querySelector('[data-info-sampai]').classList.toggle('d-none', bebas);
     }
 </script>
 @endif
