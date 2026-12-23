@@ -17,6 +17,8 @@ class OtpController extends Controller
     const PESAN = [
         'not_found' => 'NIP / NIDN / username tidak ditemukan atau akunnya tidak aktif.',
         'telegram_belum_terhubung' => 'Telegram Anda belum terdaftar di eUniversity. Hubungi admin eUniversity.',
+        'telegram_ditolak' => 'Kode OTP tidak bisa dikirim ke Telegram Anda. Buka bot eUniversity di Telegram, tekan Start, lalu coba lagi. Kalau tetap gagal, minta admin eUniversity memeriksa ID Telegram Anda, atau masuk lewat tab Akun eUniversity.',
+        'kirim_gagal' => 'Telegram sedang tidak bisa mengirim kode. Coba lagi beberapa saat, atau masuk lewat tab Akun eUniversity.',
         'terlalu_sering' => 'Terlalu sering meminta kode (maks. 3 kali per 15 menit). Coba lagi nanti.',
         'kode_salah' => 'Kode OTP salah.',
         'kode_tidak_berlaku' => 'Kode OTP sudah tidak berlaku. Minta kode baru.',

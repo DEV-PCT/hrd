@@ -57,6 +57,11 @@ class PctApi
     public function otpKirim(string $identitas): ?array
     {
         $res = $this->http(null, 1)->post('/auth/otp/kirim', compact('identitas'));
+        // 502 "kirim_gagal": eUniversity hidup, tetapi Telegram menolak (belum tekan Start, bot diblokir, atau ID Telegram salah)
+        if ($res->json('error') === 'kirim_gagal') {
+            $ditolak = preg_match('/chat not found|blocked|deactivated|initiate/i', (string) $res->json('message'));
+            return ['error' => $ditolak ? 'telegram_ditolak' : 'kirim_gagal', 'pesan' => $res->json('message'), 'data' => []];
+        }
         return $res->successful() ? null : $this->galat($res);
     }
 
